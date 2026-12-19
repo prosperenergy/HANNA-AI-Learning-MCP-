@@ -1,4 +1,4 @@
-import type { FilterQuery, Model } from 'mongoose';
+import type { QueryFilter, Model } from 'mongoose';
 import type { IAction } from '~/types';
 
 const sensitiveFields = ['api_key', 'oauth_client_id', 'oauth_client_secret'] as const;
@@ -9,7 +9,7 @@ export function createActionMethods(mongoose: typeof import('mongoose')) {
    * or create a new action if it doesn't exist.
    */
   async function updateAction(
-    searchParams: FilterQuery<IAction>,
+    searchParams: QueryFilter<IAction>,
     updateData: Partial<IAction>,
   ): Promise<IAction | null> {
     const Action = mongoose.models.Action as Model<IAction>;
@@ -21,7 +21,7 @@ export function createActionMethods(mongoose: typeof import('mongoose')) {
    * Retrieves all actions that match the given search parameters.
    */
   async function getActions(
-    searchParams: FilterQuery<IAction>,
+    searchParams: QueryFilter<IAction>,
     includeSensitive = false,
   ): Promise<IAction[]> {
     const Action = mongoose.models.Action as Model<IAction>;
@@ -48,7 +48,7 @@ export function createActionMethods(mongoose: typeof import('mongoose')) {
   /**
    * Deletes an action by params.
    */
-  async function deleteAction(searchParams: FilterQuery<IAction>): Promise<IAction | null> {
+  async function deleteAction(searchParams: QueryFilter<IAction>): Promise<IAction | null> {
     const Action = mongoose.models.Action as Model<IAction>;
     return await Action.findOneAndDelete(searchParams).lean<IAction>();
   }
@@ -56,7 +56,7 @@ export function createActionMethods(mongoose: typeof import('mongoose')) {
   /**
    * Deletes actions by params.
    */
-  async function deleteActions(searchParams: FilterQuery<IAction>): Promise<number> {
+  async function deleteActions(searchParams: QueryFilter<IAction>): Promise<number> {
     const Action = mongoose.models.Action as Model<IAction>;
     const result = await Action.deleteMany(searchParams);
     return result.deletedCount;

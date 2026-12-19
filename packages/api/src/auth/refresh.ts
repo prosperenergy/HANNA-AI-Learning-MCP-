@@ -2,7 +2,7 @@ import { Types } from 'mongoose';
 import { logger } from '@librechat/data-schemas';
 
 import type { IUser } from '@librechat/data-schemas';
-import type { FilterQuery } from 'mongoose';
+import type { QueryFilter } from 'mongoose';
 import type { AdminExchangeResponse } from '~/auth/exchange';
 
 import {
@@ -43,7 +43,7 @@ export interface MintedToken {
 
 export interface AdminRefreshDeps {
   findUsers: (
-    filter: FilterQuery<IUser>,
+    filter: QueryFilter<IUser>,
     projection: string,
     options: { sort: Record<string, 1 | -1>; limit: number },
   ) => Promise<IUser[]>;
@@ -173,10 +173,10 @@ async function resolveAdminUser(
   }
 
   const issuerBound = getIssuerBoundConditions('openidId', openidId, normalizedIssuer);
-  const baseFilter: FilterQuery<IUser> =
-    issuerBound.length > 0 ? { $or: issuerBound } : ({ openidId } as FilterQuery<IUser>);
-  const filter: FilterQuery<IUser> = expectedTenantId
-    ? ({ ...baseFilter, tenantId: expectedTenantId } as FilterQuery<IUser>)
+  const baseFilter: QueryFilter<IUser> =
+    issuerBound.length > 0 ? { $or: issuerBound } : ({ openidId } as QueryFilter<IUser>);
+  const filter: QueryFilter<IUser> = expectedTenantId
+    ? ({ ...baseFilter, tenantId: expectedTenantId } as QueryFilter<IUser>)
     : baseFilter;
 
   const [user] = await deps.findUsers(filter, SAFE_USER_PROJECTION, {

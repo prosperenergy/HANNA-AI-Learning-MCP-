@@ -1,9 +1,9 @@
 import { Schema } from 'mongoose';
 import { PrincipalType, PrincipalModel, ResourceType } from 'librechat-data-provider';
-import type { IAclEntry } from '~/types';
+import type { AclEntry } from '~/types';
 import { MAX_PERM_BITS } from '~/common/permissions';
 
-const aclEntrySchema = new Schema<IAclEntry>(
+const aclEntrySchema = new Schema<AclEntry>(
   {
     principalType: {
       type: String,
@@ -13,7 +13,7 @@ const aclEntrySchema = new Schema<IAclEntry>(
     principalId: {
       type: Schema.Types.Mixed, // Can be ObjectId for users/groups or String for roles
       refPath: 'principalModel',
-      required: function (this: IAclEntry) {
+      required: function (this: AclEntry) {
         return this.principalType !== PrincipalType.PUBLIC;
       },
       index: true,
@@ -21,7 +21,7 @@ const aclEntrySchema = new Schema<IAclEntry>(
     principalModel: {
       type: String,
       enum: Object.values(PrincipalModel),
-      required: function (this: IAclEntry) {
+      required: function (this: AclEntry) {
         return this.principalType !== PrincipalType.PUBLIC;
       },
     },

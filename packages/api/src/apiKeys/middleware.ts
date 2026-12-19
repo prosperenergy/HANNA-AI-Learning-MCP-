@@ -133,7 +133,12 @@ export function createCheckRemoteAgentAccess(deps: RemoteAgentAccessDependencies
 
       const userId = req.user?.id || '';
 
-      const permissions = await getRemoteAgentPermissions(deps, userId, req.user?.role, agent._id);
+      const permissions = await getRemoteAgentPermissions(
+        deps,
+        userId,
+        req.user?.role ?? undefined,
+        agent._id,
+      );
 
       if (!hasPermissions(permissions, PermissionBits.VIEW)) {
         return res.status(403).json({

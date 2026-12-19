@@ -1,5 +1,5 @@
 import logger from '~/config/winston';
-import type { FilterQuery, Model, Types } from 'mongoose';
+import type { QueryFilter, Model, Types } from 'mongoose';
 import type { IBalance, IBalanceUpdate, TransactionData } from '~/types';
 import type { ITransaction } from '~/schema/transaction';
 
@@ -371,7 +371,7 @@ export function createTransactionMethods(
   /**
    * Queries and retrieves transactions based on a given filter.
    */
-  async function getTransactions(filter: FilterQuery<ITransaction>) {
+  async function getTransactions(filter: QueryFilter<ITransaction>) {
     try {
       const Transaction = mongoose.models.Transaction;
       return await Transaction.find(filter).lean();
@@ -401,13 +401,13 @@ export function createTransactionMethods(
   }
 
   /** Deletes transactions matching a filter. */
-  async function deleteTransactions(filter: FilterQuery<ITransaction>) {
+  async function deleteTransactions(filter: QueryFilter<ITransaction>) {
     const Transaction = mongoose.models.Transaction;
     return Transaction.deleteMany(filter);
   }
 
   /** Deletes balance records matching a filter. */
-  async function deleteBalances(filter: FilterQuery<IBalance>) {
+  async function deleteBalances(filter: QueryFilter<IBalance>) {
     const Balance = mongoose.models.Balance as Model<IBalance>;
     return Balance.deleteMany(filter);
   }

@@ -1,4 +1,4 @@
-import type { DeleteResult, FilterQuery, Model } from 'mongoose';
+import type { DeleteResult, QueryFilter, Model } from 'mongoose';
 import logger from '~/config/winston';
 import { createTempChatExpirationDate } from '~/utils/tempChatRetention';
 import { tenantSafeBulkWrite } from '~/utils/tenantBulkWrite';
@@ -35,10 +35,10 @@ export interface MessageMethods {
     userId: string,
     params: { messageId: string; conversationId: string },
   ): Promise<DeleteResult>;
-  getMessages(filter: FilterQuery<IMessage>, select?: string): Promise<IMessage[]>;
+  getMessages(filter: QueryFilter<IMessage>, select?: string): Promise<IMessage[]>;
   getMessage(params: { user: string; messageId: string }): Promise<IMessage | null>;
   getMessagesByCursor(
-    filter: FilterQuery<IMessage>,
+    filter: QueryFilter<IMessage>,
     options?: {
       sortField?: string;
       sortOrder?: 1 | -1;
@@ -51,7 +51,7 @@ export interface MessageMethods {
     searchOptions: Partial<IMessage>,
     hydrate?: boolean,
   ): Promise<unknown>;
-  deleteMessages(filter: FilterQuery<IMessage>): Promise<DeleteResult>;
+  deleteMessages(filter: QueryFilter<IMessage>): Promise<DeleteResult>;
 }
 
 export function createMessageMethods(mongoose: typeof import('mongoose')): MessageMethods {
@@ -294,7 +294,7 @@ export function createMessageMethods(mongoose: typeof import('mongoose')): Messa
   /**
    * Retrieves messages from the database.
    */
-  async function getMessages(filter: FilterQuery<IMessage>, select?: string) {
+  async function getMessages(filter: QueryFilter<IMessage>, select?: string) {
     try {
       const Message = mongoose.models.Message as Model<IMessage>;
       if (select) {
@@ -324,7 +324,7 @@ export function createMessageMethods(mongoose: typeof import('mongoose')): Messa
   /**
    * Deletes messages from the database.
    */
-  async function deleteMessages(filter: FilterQuery<IMessage>) {
+  async function deleteMessages(filter: QueryFilter<IMessage>) {
     try {
       const Message = mongoose.models.Message as Model<IMessage>;
       return await Message.deleteMany(filter);
@@ -338,7 +338,7 @@ export function createMessageMethods(mongoose: typeof import('mongoose')): Messa
    * Retrieves paginated messages with custom sorting and cursor support.
    */
   async function getMessagesByCursor(
-    filter: FilterQuery<IMessage>,
+    filter: QueryFilter<IMessage>,
     options: {
       sortField?: string;
       sortOrder?: 1 | -1;

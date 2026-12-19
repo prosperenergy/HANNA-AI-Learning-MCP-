@@ -119,7 +119,7 @@ export function createSetBalanceConfig({
     try {
       const user = req.user as IUser & { _id: string | ObjectId };
       const appConfig = await getAppConfig({
-        role: user?.role,
+        role: user?.role ?? undefined,
         userId: user?.id,
         tenantId: user?.tenantId,
       });

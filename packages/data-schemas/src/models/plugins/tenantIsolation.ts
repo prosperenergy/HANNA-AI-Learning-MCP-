@@ -188,12 +188,12 @@ export function applyTenantIsolation(schema: Schema): void {
     }
   });
 
-  schema.pre('insertMany', function (next, docs) {
+  schema.pre('insertMany', function (docs) {
     const tenantId = getTenantId();
 
     if (!tenantId && isStrict()) {
-      return next(
-        new Error('[TenantIsolation] insertMany attempted without tenant context in strict mode'),
+      throw new Error(
+        '[TenantIsolation] insertMany attempted without tenant context in strict mode',
       );
     }
 
@@ -202,13 +202,11 @@ export function applyTenantIsolation(schema: Schema): void {
         if (!doc.tenantId) {
           doc.tenantId = tenantId;
         } else if (isStrict() && doc.tenantId !== tenantId) {
-          return next(
-            new Error('[TenantIsolation] Document tenantId does not match current tenant context'),
+          throw new Error(
+            '[TenantIsolation] Document tenantId does not match current tenant context',
           );
         }
       }
     }
-
-    next();
   });
 }

@@ -19,7 +19,7 @@ export interface IUser extends Document {
   password?: string;
   avatar?: string;
   provider: string;
-  role?: string;
+  role?: string | null;
   googleId?: string;
   facebookId?: string;
   openidId?: string;

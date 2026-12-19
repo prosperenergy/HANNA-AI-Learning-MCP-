@@ -38,7 +38,7 @@ export function createLoadConfigModels(deps: LoadConfigModelsDeps) {
     const appConfig =
       req.config ??
       (await getAppConfig({
-        role: req.user?.role,
+        role: req.user?.role ?? undefined,
         userId: req.user?.id,
         tenantId: req.user?.tenantId,
       }));

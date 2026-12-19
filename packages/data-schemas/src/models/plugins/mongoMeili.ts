@@ -4,7 +4,7 @@ import { MeiliSearch, MeiliSearchTimeOutError } from 'meilisearch';
 import type { SearchResponse, SearchParams, Index, MeiliSearchErrorInfo } from 'meilisearch';
 import type {
   CallbackWithoutResultAndOptionalError,
-  FilterQuery,
+  QueryFilter,
   Document,
   Schema,
   Query,
@@ -54,7 +54,7 @@ export interface SchemaWithMeiliMethods extends Model<DocumentWithMeiliIndex> {
   getSyncProgress(): Promise<SyncProgress>;
   processSyncBatch(
     index: Index<MeiliIndexable>,
-    documents: Array<Record<string, unknown>>,
+    documents: ReadonlyArray<{ _id?: Types.ObjectId | string }>,
   ): Promise<void>;
   cleanupMeiliIndex(
     index: Index<MeiliIndexable>,
@@ -196,7 +196,7 @@ const createMeiliMongooseModel = ({
       let hasMore = true;
 
       while (hasMore) {
-        const query: FilterQuery<unknown> = {
+        const query: QueryFilter<unknown> = {
           expiredAt: null,
           _meiliIndex: { $ne: true },
         };
@@ -244,7 +244,7 @@ const createMeiliMongooseModel = ({
     static async processSyncBatch(
       this: SchemaWithMeiliMethods,
       index: Index<MeiliIndexable>,
-      documents: Array<Record<string, unknown>>,
+      documents: ReadonlyArray<{ _id?: Types.ObjectId | string }>,
     ): Promise<void> {
       if (documents.length === 0) {
         return;
@@ -252,7 +252,9 @@ const createMeiliMongooseModel = ({
 
       // Format documents for MeiliSearch
       const formattedDocs = documents.map((doc) =>
-        _.omitBy(_.pick(doc, attributesToIndex), (_v, k) => k.startsWith('$')),
+        _.omitBy(_.pick(doc as Record<string, unknown>, attributesToIndex), (_v, k) =>
+          k.startsWith('$'),
+        ),
       );
 
       try {
@@ -262,7 +264,7 @@ const createMeiliMongooseModel = ({
         // Update MongoDB to mark documents as indexed.
         // { timestamps: false } prevents Mongoose from touching updatedAt, preserving
         // original conversation/message timestamps (fixes sidebar chronological sort).
-        const docsIds = documents.map((doc) => doc._id);
+        const docsIds = documents.flatMap((doc) => (doc._id == null ? [] : [doc._id]));
         await this.updateMany(
           { _id: { $in: docsIds } },
           { $set: { _meiliIndex: true } },
@@ -302,12 +304,21 @@ const createMeiliMongooseModel = ({
           // Find which documents exist in MongoDB
           const existingDocs = await this.find(query).select(primaryKey).lean();
 
-          const existingIds = new Set(
-            existingDocs.map((doc: Record<string, unknown>) => doc[primaryKey]),
-          );
+          const existingIds = new Set<string>();
+          for (const doc of existingDocs) {
+            let value: string | typeof doc._id | undefined = doc._id;
+            if (primaryKey === 'conversationId') {
+              value = doc.conversationId;
+            } else if (primaryKey === 'messageId') {
+              value = doc.messageId;
+            }
+            if (value != null) {
+              existingIds.add(String(value));
+            }
+          }
 
           // Delete documents that don't exist in MongoDB
-          const toDelete = meiliIds.filter((id) => !existingIds.has(id));
+          const toDelete = meiliIds.filter((id) => id == null || !existingIds.has(String(id)));
           if (toDelete.length > 0) {
             await index.deleteDocuments(toDelete.map(String));
             logger.debug(`[cleanupMeiliIndex] Deleted ${toDelete.length} orphaned documents`);
@@ -660,9 +671,9 @@ export default function mongoMeili(schema: Schema, options: MongoMeiliOptions): 
   });
 
   // Pre-deleteMany hook: remove corresponding documents from MeiliSearch when multiple documents are deleted.
-  schema.pre('deleteMany', async function (next) {
+  schema.pre('deleteMany', async function () {
     if (!meiliEnabled) {
-      return next();
+      return;
     }
 
     try {
@@ -673,7 +684,7 @@ export default function mongoMeili(schema: Schema, options: MongoMeiliOptions): 
         const convoIndex = client.index('convos');
         const deletedConvos = await mongoose
           .model('Conversation')
-          .find(conditions as FilterQuery<unknown>)
+          .find(conditions as QueryFilter<unknown>)
           .select('conversationId')
           .lean();
 
@@ -690,7 +701,7 @@ export default function mongoMeili(schema: Schema, options: MongoMeiliOptions): 
         const messageIndex = client.index('messages');
         const deletedMessages = await mongoose
           .model('Message')
-          .find(conditions as FilterQuery<unknown>)
+          .find(conditions as QueryFilter<unknown>)
           .select('messageId')
           .lean();
 
@@ -702,7 +713,6 @@ export default function mongoMeili(schema: Schema, options: MongoMeiliOptions): 
           await Promise.all(promises);
         });
       }
-      return next();
     } catch (error) {
       if (meiliEnabled) {
         logger.error(
@@ -710,7 +720,6 @@ export default function mongoMeili(schema: Schema, options: MongoMeiliOptions): 
           error,
         );
       }
-      return next();
     }
   });
 

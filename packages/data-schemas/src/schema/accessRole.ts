@@ -1,7 +1,7 @@
 import { Schema } from 'mongoose';
-import type { IAccessRole } from '~/types';
+import type { AccessRole } from '~/types';
 
-const accessRoleSchema = new Schema<IAccessRole>(
+const accessRoleSchema = new Schema<AccessRole>(
   {
     accessRoleId: {
       type: String,

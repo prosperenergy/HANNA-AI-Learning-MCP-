@@ -897,7 +897,7 @@ describe('systemGrant methods', () => {
           principalId: new Types.ObjectId(),
           capability: SystemCapabilities.READ_USERS,
           tenantId: null,
-        }),
+        } as never),
       ).rejects.toThrow(/tenantId/);
     });
 
@@ -918,7 +918,7 @@ describe('systemGrant methods', () => {
           principalType: 'INVALID_TYPE',
           principalId: new Types.ObjectId(),
           capability: SystemCapabilities.READ_USERS,
-        }),
+        } as never),
       ).rejects.toThrow(/principalType/);
     });
 
@@ -955,7 +955,7 @@ describe('systemGrant methods', () => {
           principalType: PrincipalType.USER,
           principalId: new Types.ObjectId(),
           capability: 'god:mode',
-        }),
+        } as never),
       ).rejects.toThrow(/Invalid capability string/);
     });
 

@@ -1,6 +1,6 @@
 import { nanoid } from 'nanoid';
 import { Constants } from 'librechat-data-provider';
-import type { FilterQuery, Model } from 'mongoose';
+import type { QueryFilter, Model } from 'mongoose';
 import type { SchemaWithMeiliMethods } from '~/models/plugins/mongoMeili';
 import type * as t from '~/types';
 import logger from '~/config/winston';
@@ -215,7 +215,7 @@ export function createShareMethods(mongoose: typeof import('mongoose')) {
     try {
       const SharedLink = mongoose.models.SharedLink as Model<t.ISharedLink>;
       const Conversation = mongoose.models.Conversation as SchemaWithMeiliMethods;
-      const query: FilterQuery<t.ISharedLink> = { user, isPublic };
+      const query: QueryFilter<t.ISharedLink> = { user, isPublic };
 
       if (pageParam) {
         if (sortDirection === 'desc') {
@@ -239,7 +239,9 @@ export function createShareMethods(mongoose: typeof import('mongoose')) {
             };
           }
 
-          const conversationIds = searchResults.hits.map((hit) => hit.conversationId);
+          const conversationIds = searchResults.hits.flatMap((hit) =>
+            typeof hit.conversationId === 'string' ? [hit.conversationId] : [],
+          );
           query['conversationId'] = { $in: conversationIds };
         } catch (searchError) {
           logger.error('[getSharedLinks] Meilisearch error', {
@@ -404,7 +406,7 @@ export function createShareMethods(mongoose: typeof import('mongoose')) {
       await SharedLink.create({
         shareId,
         conversationId,
-        messages: conversationMessages,
+        messages: conversationMessages.map((message) => message._id),
         title,
         user,
         ...(targetMessageId && { targetMessageId }),

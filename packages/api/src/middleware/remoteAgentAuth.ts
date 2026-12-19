@@ -247,7 +247,8 @@ function getConfigOptions(req: Request): GetAppConfigOptions {
 }
 
 function getUserConfigOptions(user: IUser): GetAppConfigOptions {
-  if (user.tenantId) return { role: user.role, userId: user.id, tenantId: user.tenantId };
+  if (user.tenantId)
+    return { role: user.role ?? undefined, userId: user.id, tenantId: user.tenantId };
   return { baseOnly: true };
 }
 

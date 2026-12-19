@@ -4,7 +4,5 @@ import type * as t from '~/types';
 
 export function createAccessRoleModel(mongoose: typeof import('mongoose')) {
   applyTenantIsolation(accessRoleSchema);
-  return (
-    mongoose.models.AccessRole || mongoose.model<t.IAccessRole>('AccessRole', accessRoleSchema)
-  );
+  return mongoose.models.AccessRole || mongoose.model<t.AccessRole>('AccessRole', accessRoleSchema);
 }

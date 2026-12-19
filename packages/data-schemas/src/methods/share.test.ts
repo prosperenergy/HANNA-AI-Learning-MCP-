@@ -271,7 +271,7 @@ describe('Share Methods', () => {
           user: userId,
           text: 'Hello',
           isCreatedByUser: true,
-          parentMessageId: Constants.NO_PARENT,
+          parentMessageId: `${Constants.NO_PARENT}`,
         },
         {
           messageId: `msg_${nanoid()}`,
@@ -280,7 +280,7 @@ describe('Share Methods', () => {
           text: 'World',
           isCreatedByUser: false,
           model: 'gpt-4',
-          parentMessageId: Constants.NO_PARENT,
+          parentMessageId: `${Constants.NO_PARENT}`,
         },
       ]);
 
@@ -737,7 +737,7 @@ describe('Share Methods', () => {
           user: userId,
           text: 'Analyze February 2023 to October 2025',
           isCreatedByUser: true,
-          parentMessageId: Constants.NO_PARENT,
+          parentMessageId: `${Constants.NO_PARENT}`,
         },
         {
           messageId: oldAnswerId,
@@ -1279,7 +1279,7 @@ describe('Share Methods', () => {
           user: userId,
           text: 'First message',
           isCreatedByUser: true,
-          parentMessageId: Constants.NO_PARENT,
+          parentMessageId: `${Constants.NO_PARENT}`,
         },
         {
           messageId: messageId2,
@@ -1324,7 +1324,7 @@ describe('Share Methods', () => {
         user: userId,
         text: 'Root message',
         isCreatedByUser: true,
-        parentMessageId: Constants.NO_PARENT,
+        parentMessageId: `${Constants.NO_PARENT}`,
       });
 
       await SharedLink.create({

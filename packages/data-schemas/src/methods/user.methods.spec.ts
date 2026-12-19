@@ -258,7 +258,7 @@ describe('User Methods - Database Tests', () => {
     });
 
     test('should create balance record when balanceConfig is provided', async () => {
-      const userId = await methods.createUser(
+      const created = await methods.createUser(
         {
           name: 'Balance User',
           email: 'balance@example.com',
@@ -269,8 +269,11 @@ describe('User Methods - Database Tests', () => {
           startBalance: 1000,
         },
       );
+      if (!(created instanceof mongoose.Types.ObjectId)) {
+        throw new Error('createUser should return an id when returnUser is false');
+      }
 
-      const balance = await Balance.findOne({ user: userId });
+      const balance = await Balance.findOne({ user: created });
       expect(balance).toBeDefined();
       expect(balance?.tokenCredits).toBe(1000);
     });

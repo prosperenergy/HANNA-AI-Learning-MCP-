@@ -1,7 +1,7 @@
 import { Types } from 'mongoose';
 import { PrincipalType } from 'librechat-data-provider';
 import type { TUser, TPrincipalSearchResult } from 'librechat-data-provider';
-import type { Model, ClientSession, FilterQuery } from 'mongoose';
+import type { Model, ClientSession, QueryFilter } from 'mongoose';
 import type { IGroup, IRole, IUser } from '~/types';
 import { escapeRegExp } from '~/utils/string';
 
@@ -160,14 +160,21 @@ export function createUserGroupMethods(mongoose: typeof import('mongoose')) {
     updateData: Partial<IGroup>,
     session?: ClientSession,
   ): Promise<IGroup | null> {
-    const Group = mongoose.models.Group as Model<IGroup>;
+    const Group = mongoose.models.Group as Model<{
+      idOnTheSource?: string;
+      source: 'entra' | 'local';
+    }>;
     const options = {
       new: true,
       upsert: true,
       ...(session ? { session } : {}),
     };
 
-    return await Group.findOneAndUpdate({ idOnTheSource, source }, { $set: updateData }, options);
+    return (await Group.findOneAndUpdate(
+      { idOnTheSource, source },
+      { $set: updateData },
+      options,
+    )) as IGroup | null;
   }
 
   /**
@@ -636,7 +643,8 @@ export function createUserGroupMethods(mongoose: typeof import('mongoose')) {
    */
   async function removeUserFromAllGroups(userId: string | Types.ObjectId): Promise<void> {
     const Group = mongoose.models.Group as Model<IGroup>;
-    await Group.updateMany({ memberIds: userId }, { $pullAll: { memberIds: [userId] } });
+    const memberId = String(userId);
+    await Group.updateMany({ memberIds: memberId }, { $pullAll: { memberIds: [memberId] } });
   }
 
   /**
@@ -688,8 +696,8 @@ export function createUserGroupMethods(mongoose: typeof import('mongoose')) {
   function buildGroupQuery(filter: {
     source?: 'local' | 'entra';
     search?: string;
-  }): FilterQuery<IGroup> {
-    const query: FilterQuery<IGroup> = {};
+  }): QueryFilter<IGroup> {
+    const query: QueryFilter<IGroup> = {};
     if (filter.source) {
       query.source = filter.source;
     }

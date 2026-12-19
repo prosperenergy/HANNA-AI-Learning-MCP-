@@ -197,7 +197,7 @@ export async function discoverConnectedAgents(
 
     const hasAccess = await checkPermission({
       userId,
-      role: req.user?.role,
+      role: req.user?.role ?? undefined,
       resourceType,
       resourceId: agent._id,
       requiredPermission: PermissionBits.VIEW,

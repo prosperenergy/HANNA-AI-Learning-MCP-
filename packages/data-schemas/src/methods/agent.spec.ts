@@ -9,12 +9,6 @@ import {
   PermissionBits,
   EToolResources,
 } from 'librechat-data-provider';
-import type {
-  UpdateWithAggregationPipeline,
-  RootFilterQuery,
-  QueryOptions,
-  UpdateQuery,
-} from 'mongoose';
 import type { IAgent, IAclEntry, IUser, IAccessRole } from '..';
 import { createAgentMethods, type AgentMethods } from './agent';
 import { createAclEntryMethods } from './aclEntry';
@@ -75,7 +69,10 @@ beforeAll(async () => {
     resourceType: string;
     resourceId: unknown;
   }) => {
-    await AclEntry.deleteMany({ resourceType, resourceId });
+    await AclEntry.deleteMany({
+      resourceType: resourceType as ResourceType,
+      resourceId: resourceId as mongoose.Types.ObjectId,
+    });
   };
 
   const aclEntryMethods = createAclEntryMethods(mongoose);
@@ -561,7 +558,6 @@ describe('Agent Methods', () => {
         principalId: authorId,
         resourceType: ResourceType.AGENT,
         resourceId: agent._id,
-        accessRoleId: AccessRoleIds.AGENT_OWNER,
         grantedBy: authorId,
       });
 
@@ -2995,10 +2991,7 @@ describe('Agent Methods', () => {
           updateOneCalled = true;
           return Promise.reject(new Error('Database error'));
         }
-        return originalUpdateOne.apply(
-          Agent,
-          args as [update: UpdateQuery<IAgent> | UpdateWithAggregationPipeline],
-        );
+        return originalUpdateOne.apply(Agent, args as never);
       });
 
       try {
@@ -3559,14 +3552,7 @@ function mockFindOneAndUpdateError(errorOnCall = 1) {
     if (callCount === errorOnCall) {
       throw new Error('Database connection lost');
     }
-    return original.apply(
-      Agent,
-      args as [
-        filter?: RootFilterQuery<IAgent> | undefined,
-        update?: UpdateQuery<IAgent> | undefined,
-        options?: QueryOptions<IAgent> | null | undefined,
-      ],
-    );
+    return original.apply(Agent, args as never);
   });
 
   return () => {

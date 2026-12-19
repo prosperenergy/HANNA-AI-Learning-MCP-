@@ -68,8 +68,8 @@ describe('Meilisearch Mongoose plugin', () => {
 
   test('saving conversation indexes w/ meilisearch', async () => {
     await createConversationModel(mongoose).create({
-      conversationId: new mongoose.Types.ObjectId(),
-      user: new mongoose.Types.ObjectId(),
+      conversationId: new mongoose.Types.ObjectId().toString(),
+      user: new mongoose.Types.ObjectId().toString(),
       title: 'Test Conversation',
       endpoint: EModelEndpoint.openAI,
     });
@@ -81,8 +81,8 @@ describe('Meilisearch Mongoose plugin', () => {
 
   test('saving conversation indexes with expiredAt=null w/ meilisearch', async () => {
     await createConversationModel(mongoose).create({
-      conversationId: new mongoose.Types.ObjectId(),
-      user: new mongoose.Types.ObjectId(),
+      conversationId: new mongoose.Types.ObjectId().toString(),
+      user: new mongoose.Types.ObjectId().toString(),
       title: 'Test Conversation',
       endpoint: EModelEndpoint.openAI,
       expiredAt: null,
@@ -92,8 +92,8 @@ describe('Meilisearch Mongoose plugin', () => {
 
   test('saving TTL conversation does NOT index w/ meilisearch', async () => {
     await createConversationModel(mongoose).create({
-      conversationId: new mongoose.Types.ObjectId(),
-      user: new mongoose.Types.ObjectId(),
+      conversationId: new mongoose.Types.ObjectId().toString(),
+      user: new mongoose.Types.ObjectId().toString(),
       title: 'Test Conversation',
       endpoint: EModelEndpoint.openAI,
       expiredAt: new Date(),
@@ -103,9 +103,9 @@ describe('Meilisearch Mongoose plugin', () => {
 
   test('saving messages indexes w/ meilisearch', async () => {
     await createMessageModel(mongoose).create({
-      messageId: new mongoose.Types.ObjectId(),
-      conversationId: new mongoose.Types.ObjectId(),
-      user: new mongoose.Types.ObjectId(),
+      messageId: new mongoose.Types.ObjectId().toString(),
+      conversationId: new mongoose.Types.ObjectId().toString(),
+      user: new mongoose.Types.ObjectId().toString(),
       isCreatedByUser: true,
     });
     expect(mockAddDocuments).toHaveBeenCalledWith(
@@ -116,9 +116,9 @@ describe('Meilisearch Mongoose plugin', () => {
 
   test('saving messages with expiredAt=null indexes w/ meilisearch', async () => {
     await createMessageModel(mongoose).create({
-      messageId: new mongoose.Types.ObjectId(),
-      conversationId: new mongoose.Types.ObjectId(),
-      user: new mongoose.Types.ObjectId(),
+      messageId: new mongoose.Types.ObjectId().toString(),
+      conversationId: new mongoose.Types.ObjectId().toString(),
+      user: new mongoose.Types.ObjectId().toString(),
       isCreatedByUser: true,
       expiredAt: null,
     });
@@ -127,9 +127,9 @@ describe('Meilisearch Mongoose plugin', () => {
 
   test('saving TTL messages does NOT index w/ meilisearch', async () => {
     await createMessageModel(mongoose).create({
-      messageId: new mongoose.Types.ObjectId(),
-      conversationId: new mongoose.Types.ObjectId(),
-      user: new mongoose.Types.ObjectId(),
+      messageId: new mongoose.Types.ObjectId().toString(),
+      conversationId: new mongoose.Types.ObjectId().toString(),
+      user: new mongoose.Types.ObjectId().toString(),
       isCreatedByUser: true,
       expiredAt: new Date(),
     });
@@ -140,7 +140,7 @@ describe('Meilisearch Mongoose plugin', () => {
     const conversationModel = createConversationModel(mongoose);
     const convo = await conversationModel.create({
       conversationId: new mongoose.Types.ObjectId().toString(),
-      user: new mongoose.Types.ObjectId(),
+      user: new mongoose.Types.ObjectId().toString(),
       title: 'Original Title',
       endpoint: EModelEndpoint.openAI,
     });
@@ -160,8 +160,8 @@ describe('Meilisearch Mongoose plugin', () => {
     const messageModel = createMessageModel(mongoose);
     const msg = await messageModel.create({
       messageId: new mongoose.Types.ObjectId().toString(),
-      conversationId: new mongoose.Types.ObjectId(),
-      user: new mongoose.Types.ObjectId(),
+      conversationId: new mongoose.Types.ObjectId().toString(),
+      user: new mongoose.Types.ObjectId().toString(),
       isCreatedByUser: true,
     });
     mockUpdateDocuments.mockClear();
@@ -181,8 +181,8 @@ describe('Meilisearch Mongoose plugin', () => {
     const msgId = new mongoose.Types.ObjectId().toString();
     const msg = await messageModel.create({
       messageId: msgId,
-      conversationId: new mongoose.Types.ObjectId(),
-      user: new mongoose.Types.ObjectId(),
+      conversationId: new mongoose.Types.ObjectId().toString(),
+      user: new mongoose.Types.ObjectId().toString(),
       isCreatedByUser: true,
     });
     mockDeleteDocument.mockClear();
@@ -201,7 +201,7 @@ describe('Meilisearch Mongoose plugin', () => {
     const conversationId = 'abc|def|ghi';
     const convo = await conversationModel.create({
       conversationId,
-      user: new mongoose.Types.ObjectId(),
+      user: new mongoose.Types.ObjectId().toString(),
       title: 'Pipe Test',
       endpoint: EModelEndpoint.openAI,
     });
@@ -220,8 +220,8 @@ describe('Meilisearch Mongoose plugin', () => {
   test('sync w/ meili does not include TTL documents', async () => {
     const conversationModel = createConversationModel(mongoose) as SchemaWithMeiliMethods;
     await conversationModel.create({
-      conversationId: new mongoose.Types.ObjectId(),
-      user: new mongoose.Types.ObjectId(),
+      conversationId: new mongoose.Types.ObjectId().toString(),
+      user: new mongoose.Types.ObjectId().toString(),
       title: 'Test Conversation',
       endpoint: EModelEndpoint.openAI,
       expiredAt: new Date(),
@@ -240,15 +240,15 @@ describe('Meilisearch Mongoose plugin', () => {
 
       // Create test documents
       await conversationModel.create({
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         title: 'Test Conversation 1',
         endpoint: EModelEndpoint.openAI,
       });
 
       await conversationModel.create({
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         title: 'Test Conversation 2',
         endpoint: EModelEndpoint.openAI,
       });
@@ -278,15 +278,15 @@ describe('Meilisearch Mongoose plugin', () => {
 
       // Create documents
       await conversationModel.create({
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         title: 'Test 1',
         endpoint: EModelEndpoint.openAI,
       });
 
       await conversationModel.create({
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         title: 'Test 2',
         endpoint: EModelEndpoint.openAI,
       });
@@ -314,34 +314,34 @@ describe('Meilisearch Mongoose plugin', () => {
 
       // Create syncable documents (expiredAt: null)
       await messageModel.create({
-        messageId: new mongoose.Types.ObjectId(),
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        messageId: new mongoose.Types.ObjectId().toString(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         isCreatedByUser: true,
         expiredAt: null,
       });
 
       await messageModel.create({
-        messageId: new mongoose.Types.ObjectId(),
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        messageId: new mongoose.Types.ObjectId().toString(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         isCreatedByUser: false,
         expiredAt: null,
       });
 
       // Create TTL documents (expiredAt set to a date)
       await messageModel.create({
-        messageId: new mongoose.Types.ObjectId(),
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        messageId: new mongoose.Types.ObjectId().toString(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         isCreatedByUser: true,
         expiredAt: new Date(),
       });
 
       await messageModel.create({
-        messageId: new mongoose.Types.ObjectId(),
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        messageId: new mongoose.Types.ObjectId().toString(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         isCreatedByUser: false,
         expiredAt: new Date(),
       });
@@ -375,8 +375,8 @@ describe('Meilisearch Mongoose plugin', () => {
       mockAddDocuments.mockClear();
 
       await conversationModel.collection.insertOne({
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         title: 'Test Conversation',
         endpoint: EModelEndpoint.openAI,
         _meiliIndex: false,
@@ -403,8 +403,8 @@ describe('Meilisearch Mongoose plugin', () => {
 
       // Create a document which triggers addObjectToMeili
       await conversationModel.create({
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         title: 'Test Retry',
         endpoint: EModelEndpoint.openAI,
       });
@@ -422,8 +422,8 @@ describe('Meilisearch Mongoose plugin', () => {
 
       // Insert documents directly to control the _meiliIndex flag
       await conversationModel.collection.insertOne({
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         title: 'Indexed',
         endpoint: EModelEndpoint.openAI,
         _meiliIndex: true,
@@ -431,8 +431,8 @@ describe('Meilisearch Mongoose plugin', () => {
       });
 
       await conversationModel.collection.insertOne({
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         title: 'Not Indexed',
         endpoint: EModelEndpoint.openAI,
         _meiliIndex: false,
@@ -452,8 +452,8 @@ describe('Meilisearch Mongoose plugin', () => {
 
       // Insert syncable documents (expiredAt: null)
       await conversationModel.collection.insertOne({
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         title: 'Syncable Indexed',
         endpoint: EModelEndpoint.openAI,
         _meiliIndex: true,
@@ -461,8 +461,8 @@ describe('Meilisearch Mongoose plugin', () => {
       });
 
       await conversationModel.collection.insertOne({
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         title: 'Syncable Not Indexed',
         endpoint: EModelEndpoint.openAI,
         _meiliIndex: false,
@@ -471,8 +471,8 @@ describe('Meilisearch Mongoose plugin', () => {
 
       // Insert TTL documents (expiredAt set) - these should NOT be counted
       await conversationModel.collection.insertOne({
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         title: 'TTL Document 1',
         endpoint: EModelEndpoint.openAI,
         _meiliIndex: true,
@@ -480,8 +480,8 @@ describe('Meilisearch Mongoose plugin', () => {
       });
 
       await conversationModel.collection.insertOne({
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         title: 'TTL Document 2',
         endpoint: EModelEndpoint.openAI,
         _meiliIndex: false,
@@ -502,18 +502,18 @@ describe('Meilisearch Mongoose plugin', () => {
 
       // All syncable documents are indexed
       await messageModel.collection.insertOne({
-        messageId: new mongoose.Types.ObjectId(),
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        messageId: new mongoose.Types.ObjectId().toString(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         isCreatedByUser: true,
         _meiliIndex: true,
         expiredAt: null,
       });
 
       await messageModel.collection.insertOne({
-        messageId: new mongoose.Types.ObjectId(),
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        messageId: new mongoose.Types.ObjectId().toString(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         isCreatedByUser: false,
         _meiliIndex: true,
         expiredAt: null,
@@ -521,9 +521,9 @@ describe('Meilisearch Mongoose plugin', () => {
 
       // Add TTL document - should not affect completion status
       await messageModel.collection.insertOne({
-        messageId: new mongoose.Types.ObjectId(),
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        messageId: new mongoose.Types.ObjectId().toString(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         isCreatedByUser: true,
         _meiliIndex: false,
         expiredAt: new Date(),
@@ -545,8 +545,8 @@ describe('Meilisearch Mongoose plugin', () => {
 
       // Insert a document to sync
       await conversationModel.collection.insertOne({
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         title: 'Test Conversation',
         endpoint: EModelEndpoint.openAI,
         _meiliIndex: false,
@@ -577,8 +577,8 @@ describe('Meilisearch Mongoose plugin', () => {
 
       // Insert a document
       await conversationModel.collection.insertOne({
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         title: 'Test Conversation',
         endpoint: EModelEndpoint.openAI,
         _meiliIndex: false,
@@ -609,9 +609,9 @@ describe('Meilisearch Mongoose plugin', () => {
       mockAddDocumentsInBatches.mockRejectedValueOnce(new Error('Network timeout'));
 
       await messageModel.collection.insertOne({
-        messageId: new mongoose.Types.ObjectId(),
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        messageId: new mongoose.Types.ObjectId().toString(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         isCreatedByUser: true,
         _meiliIndex: false,
         expiredAt: null,
@@ -647,8 +647,8 @@ describe('Meilisearch Mongoose plugin', () => {
       // Create multiple documents
       for (let i = 0; i < 5; i++) {
         await conversationModel.collection.insertOne({
-          conversationId: new mongoose.Types.ObjectId(),
-          user: new mongoose.Types.ObjectId(),
+          conversationId: new mongoose.Types.ObjectId().toString(),
+          user: new mongoose.Types.ObjectId().toString(),
           title: `Test Conversation ${i}`,
           endpoint: EModelEndpoint.openAI,
           _meiliIndex: false,
@@ -678,9 +678,9 @@ describe('Meilisearch Mongoose plugin', () => {
       mockAddDocumentsInBatches.mockRejectedValueOnce(testError);
 
       await messageModel.collection.insertOne({
-        messageId: new mongoose.Types.ObjectId(),
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        messageId: new mongoose.Types.ObjectId().toString(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         isCreatedByUser: true,
         _meiliIndex: false,
         expiredAt: null,
@@ -699,8 +699,8 @@ describe('Meilisearch Mongoose plugin', () => {
       mockAddDocumentsInBatches.mockClear();
 
       await conversationModel.collection.insertOne({
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         title: 'Test',
         endpoint: EModelEndpoint.openAI,
         _meiliIndex: false,
@@ -745,7 +745,7 @@ describe('Meilisearch Mongoose plugin', () => {
       // Create one document in MongoDB
       await conversationModel.collection.insertOne({
         conversationId: existingConvoId,
-        user: new mongoose.Types.ObjectId(),
+        user: new mongoose.Types.ObjectId().toString(),
         title: 'Existing Conversation',
         endpoint: EModelEndpoint.openAI,
         _meiliIndex: true,
@@ -787,8 +787,8 @@ describe('Meilisearch Mongoose plugin', () => {
       for (const id of existingIds) {
         await messageModel.collection.insertOne({
           messageId: id,
-          conversationId: new mongoose.Types.ObjectId(),
-          user: new mongoose.Types.ObjectId(),
+          conversationId: new mongoose.Types.ObjectId().toString(),
+          user: new mongoose.Types.ObjectId().toString(),
           isCreatedByUser: true,
           _meiliIndex: true,
           expiredAt: null,
@@ -835,7 +835,7 @@ describe('Meilisearch Mongoose plugin', () => {
       await conversationModel.collection.insertMany([
         {
           conversationId: existingId1,
-          user: new mongoose.Types.ObjectId(),
+          user: new mongoose.Types.ObjectId().toString(),
           title: 'Conversation 1',
           endpoint: EModelEndpoint.openAI,
           _meiliIndex: true,
@@ -843,7 +843,7 @@ describe('Meilisearch Mongoose plugin', () => {
         },
         {
           conversationId: existingId2,
-          user: new mongoose.Types.ObjectId(),
+          user: new mongoose.Types.ObjectId().toString(),
           title: 'Conversation 2',
           endpoint: EModelEndpoint.openAI,
           _meiliIndex: true,
@@ -889,7 +889,7 @@ describe('Meilisearch Mongoose plugin', () => {
       await conversationModel.collection.insertMany([
         {
           conversationId: id1,
-          user: new mongoose.Types.ObjectId(),
+          user: new mongoose.Types.ObjectId().toString(),
           title: 'Conversation 1',
           endpoint: EModelEndpoint.openAI,
           _meiliIndex: true,
@@ -897,7 +897,7 @@ describe('Meilisearch Mongoose plugin', () => {
         },
         {
           conversationId: id2,
-          user: new mongoose.Types.ObjectId(),
+          user: new mongoose.Types.ObjectId().toString(),
           title: 'Conversation 2',
           endpoint: EModelEndpoint.openAI,
           _meiliIndex: true,
@@ -929,8 +929,8 @@ describe('Meilisearch Mongoose plugin', () => {
       for (const id of existingIds) {
         await messageModel.collection.insertOne({
           messageId: id,
-          conversationId: new mongoose.Types.ObjectId(),
-          user: new mongoose.Types.ObjectId(),
+          conversationId: new mongoose.Types.ObjectId().toString(),
+          user: new mongoose.Types.ObjectId().toString(),
           isCreatedByUser: true,
           _meiliIndex: true,
           expiredAt: null,
@@ -984,7 +984,7 @@ describe('Meilisearch Mongoose plugin', () => {
       await conversationModel.collection.insertMany([
         {
           conversationId: id1,
-          user: new mongoose.Types.ObjectId(),
+          user: new mongoose.Types.ObjectId().toString(),
           title: 'Conversation 1',
           endpoint: EModelEndpoint.openAI,
           _meiliIndex: true,
@@ -992,7 +992,7 @@ describe('Meilisearch Mongoose plugin', () => {
         },
         {
           conversationId: id2,
-          user: new mongoose.Types.ObjectId(),
+          user: new mongoose.Types.ObjectId().toString(),
           title: 'Conversation 2',
           endpoint: EModelEndpoint.openAI,
           _meiliIndex: true,
@@ -1068,8 +1068,8 @@ describe('Meilisearch Mongoose plugin', () => {
       // Create one existing document
       await messageModel.collection.insertOne({
         messageId: existingId,
-        conversationId: new mongoose.Types.ObjectId(),
-        user: new mongoose.Types.ObjectId(),
+        conversationId: new mongoose.Types.ObjectId().toString(),
+        user: new mongoose.Types.ObjectId().toString(),
         isCreatedByUser: true,
         _meiliIndex: true,
         expiredAt: null,
@@ -1117,7 +1117,7 @@ describe('Meilisearch Mongoose plugin', () => {
       await conversationModel.collection.insertMany([
         {
           conversationId: new mongoose.Types.ObjectId().toString(),
-          user: new mongoose.Types.ObjectId(),
+          user: new mongoose.Types.ObjectId().toString(),
           title: 'Old Conversation 1',
           endpoint: EModelEndpoint.openAI,
           _meiliIndex: false,
@@ -1127,7 +1127,7 @@ describe('Meilisearch Mongoose plugin', () => {
         },
         {
           conversationId: new mongoose.Types.ObjectId().toString(),
-          user: new mongoose.Types.ObjectId(),
+          user: new mongoose.Types.ObjectId().toString(),
           title: 'Old Conversation 2',
           endpoint: EModelEndpoint.openAI,
           _meiliIndex: false,
@@ -1168,7 +1168,7 @@ describe('Meilisearch Mongoose plugin', () => {
         {
           messageId: new mongoose.Types.ObjectId().toString(),
           conversationId: new mongoose.Types.ObjectId().toString(),
-          user: new mongoose.Types.ObjectId(),
+          user: new mongoose.Types.ObjectId().toString(),
           isCreatedByUser: true,
           _meiliIndex: false,
           expiredAt: null,
@@ -1178,7 +1178,7 @@ describe('Meilisearch Mongoose plugin', () => {
         {
           messageId: new mongoose.Types.ObjectId().toString(),
           conversationId: new mongoose.Types.ObjectId().toString(),
-          user: new mongoose.Types.ObjectId(),
+          user: new mongoose.Types.ObjectId().toString(),
           isCreatedByUser: false,
           _meiliIndex: false,
           expiredAt: null,
@@ -1213,24 +1213,24 @@ describe('Meilisearch Mongoose plugin', () => {
       // Insert documents with different _meiliIndex states
       await conversationModel.collection.insertMany([
         {
-          conversationId: new mongoose.Types.ObjectId(),
-          user: new mongoose.Types.ObjectId(),
+          conversationId: new mongoose.Types.ObjectId().toString(),
+          user: new mongoose.Types.ObjectId().toString(),
           title: 'Missing _meiliIndex',
           endpoint: EModelEndpoint.openAI,
           expiredAt: null,
           // _meiliIndex is not set (missing/undefined)
         },
         {
-          conversationId: new mongoose.Types.ObjectId(),
-          user: new mongoose.Types.ObjectId(),
+          conversationId: new mongoose.Types.ObjectId().toString(),
+          user: new mongoose.Types.ObjectId().toString(),
           title: 'Explicit false',
           endpoint: EModelEndpoint.openAI,
           expiredAt: null,
           _meiliIndex: false,
         },
         {
-          conversationId: new mongoose.Types.ObjectId(),
-          user: new mongoose.Types.ObjectId(),
+          conversationId: new mongoose.Types.ObjectId().toString(),
+          user: new mongoose.Types.ObjectId().toString(),
           title: 'Already indexed',
           endpoint: EModelEndpoint.openAI,
           expiredAt: null,
@@ -1267,25 +1267,25 @@ describe('Meilisearch Mongoose plugin', () => {
       // Insert documents with different _meiliIndex states
       await messageModel.collection.insertMany([
         {
-          messageId: new mongoose.Types.ObjectId(),
-          conversationId: new mongoose.Types.ObjectId(),
-          user: new mongoose.Types.ObjectId(),
+          messageId: new mongoose.Types.ObjectId().toString(),
+          conversationId: new mongoose.Types.ObjectId().toString(),
+          user: new mongoose.Types.ObjectId().toString(),
           isCreatedByUser: true,
           expiredAt: null,
           _meiliIndex: true,
         },
         {
-          messageId: new mongoose.Types.ObjectId(),
-          conversationId: new mongoose.Types.ObjectId(),
-          user: new mongoose.Types.ObjectId(),
+          messageId: new mongoose.Types.ObjectId().toString(),
+          conversationId: new mongoose.Types.ObjectId().toString(),
+          user: new mongoose.Types.ObjectId().toString(),
           isCreatedByUser: true,
           expiredAt: null,
           _meiliIndex: false,
         },
         {
-          messageId: new mongoose.Types.ObjectId(),
-          conversationId: new mongoose.Types.ObjectId(),
-          user: new mongoose.Types.ObjectId(),
+          messageId: new mongoose.Types.ObjectId().toString(),
+          conversationId: new mongoose.Types.ObjectId().toString(),
+          user: new mongoose.Types.ObjectId().toString(),
           isCreatedByUser: true,
           expiredAt: null,
           // _meiliIndex is missing
@@ -1309,24 +1309,24 @@ describe('Meilisearch Mongoose plugin', () => {
       // Insert documents with different _meiliIndex states
       await conversationModel.collection.insertMany([
         {
-          conversationId: new mongoose.Types.ObjectId(),
-          user: new mongoose.Types.ObjectId(),
+          conversationId: new mongoose.Types.ObjectId().toString(),
+          user: new mongoose.Types.ObjectId().toString(),
           title: 'Missing',
           endpoint: EModelEndpoint.openAI,
           expiredAt: null,
           // _meiliIndex is missing
         },
         {
-          conversationId: new mongoose.Types.ObjectId(),
-          user: new mongoose.Types.ObjectId(),
+          conversationId: new mongoose.Types.ObjectId().toString(),
+          user: new mongoose.Types.ObjectId().toString(),
           title: 'False',
           endpoint: EModelEndpoint.openAI,
           expiredAt: null,
           _meiliIndex: false,
         },
         {
-          conversationId: new mongoose.Types.ObjectId(),
-          user: new mongoose.Types.ObjectId(),
+          conversationId: new mongoose.Types.ObjectId().toString(),
+          user: new mongoose.Types.ObjectId().toString(),
           title: 'True',
           endpoint: EModelEndpoint.openAI,
           expiredAt: null,
@@ -1354,25 +1354,25 @@ describe('Meilisearch Mongoose plugin', () => {
       // Create a mix of documents with missing and false _meiliIndex
       await messageModel.collection.insertMany([
         {
-          messageId: new mongoose.Types.ObjectId(),
-          conversationId: new mongoose.Types.ObjectId(),
-          user: new mongoose.Types.ObjectId(),
+          messageId: new mongoose.Types.ObjectId().toString(),
+          conversationId: new mongoose.Types.ObjectId().toString(),
+          user: new mongoose.Types.ObjectId().toString(),
           isCreatedByUser: true,
           expiredAt: null,
           // _meiliIndex missing
         },
         {
-          messageId: new mongoose.Types.ObjectId(),
-          conversationId: new mongoose.Types.ObjectId(),
-          user: new mongoose.Types.ObjectId(),
+          messageId: new mongoose.Types.ObjectId().toString(),
+          conversationId: new mongoose.Types.ObjectId().toString(),
+          user: new mongoose.Types.ObjectId().toString(),
           isCreatedByUser: true,
           expiredAt: null,
           _meiliIndex: false,
         },
         {
-          messageId: new mongoose.Types.ObjectId(),
-          conversationId: new mongoose.Types.ObjectId(),
-          user: new mongoose.Types.ObjectId(),
+          messageId: new mongoose.Types.ObjectId().toString(),
+          conversationId: new mongoose.Types.ObjectId().toString(),
+          user: new mongoose.Types.ObjectId().toString(),
           isCreatedByUser: true,
           expiredAt: null,
           // _meiliIndex missing
@@ -1404,16 +1404,16 @@ describe('Meilisearch Mongoose plugin', () => {
       // Insert one document with missing _meiliIndex and one with false
       await conversationModel.collection.insertMany([
         {
-          conversationId: new mongoose.Types.ObjectId(),
-          user: new mongoose.Types.ObjectId(),
+          conversationId: new mongoose.Types.ObjectId().toString(),
+          user: new mongoose.Types.ObjectId().toString(),
           title: 'Missing',
           endpoint: EModelEndpoint.openAI,
           expiredAt: null,
           // _meiliIndex is missing
         },
         {
-          conversationId: new mongoose.Types.ObjectId(),
-          user: new mongoose.Types.ObjectId(),
+          conversationId: new mongoose.Types.ObjectId().toString(),
+          user: new mongoose.Types.ObjectId().toString(),
           title: 'False',
           endpoint: EModelEndpoint.openAI,
           expiredAt: null,

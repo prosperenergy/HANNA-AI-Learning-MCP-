@@ -541,7 +541,7 @@ describe('Conversation Operations', () => {
       await Conversation.create({
         conversationId: mockConversationData.conversationId,
         user: 'user123',
-        title: null,
+        title: '',
         endpoint: EModelEndpoint.openAI,
       });
 
