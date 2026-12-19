@@ -666,9 +666,9 @@ describe('Message Operations', () => {
       if (messages.length > pageSize) {
         messages.pop(); // Remove extra item used to detect next page
         // Create cursor from the last RETURNED item (not the popped one)
-        nextCursor = (messages[messages.length - 1] as Record<string, unknown>)[
-          sortField
-        ] as string;
+        const lastMessage = messages[messages.length - 1];
+        const cursorValue = lastMessage?.[sortField as 'createdAt' | 'updatedAt'];
+        nextCursor = cursorValue == null ? null : String(cursorValue);
       }
 
       return { messages, nextCursor };

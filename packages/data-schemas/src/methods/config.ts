@@ -3,7 +3,7 @@ import { PrincipalType, PrincipalModel } from 'librechat-data-provider';
 import { BASE_CONFIG_PRINCIPAL_ID } from '~/admin/capabilities';
 import type { TCustomConfig } from 'librechat-data-provider';
 import type { Model, ClientSession } from 'mongoose';
-import type { IConfig } from '~/types';
+import type { Config, IConfig } from '~/types';
 
 export function createConfigMethods(mongoose: typeof import('mongoose')) {
   async function findConfigByPrincipal(
@@ -12,7 +12,7 @@ export function createConfigMethods(mongoose: typeof import('mongoose')) {
     options?: { includeInactive?: boolean },
     session?: ClientSession,
   ): Promise<IConfig | null> {
-    const Config = mongoose.models.Config as Model<IConfig>;
+    const Config = mongoose.models.Config as Model<Config>;
     const filter: { principalType: PrincipalType; principalId: string; isActive?: boolean } = {
       principalType,
       principalId: principalId.toString(),
@@ -29,7 +29,7 @@ export function createConfigMethods(mongoose: typeof import('mongoose')) {
     filter?: { isActive?: boolean },
     session?: ClientSession,
   ): Promise<IConfig[]> {
-    const Config = mongoose.models.Config as Model<IConfig>;
+    const Config = mongoose.models.Config as Model<Config>;
     const where: { isActive?: boolean } = {};
     if (filter?.isActive !== undefined) {
       where.isActive = filter.isActive;
@@ -44,20 +44,22 @@ export function createConfigMethods(mongoose: typeof import('mongoose')) {
     principals?: Array<{ principalType: string; principalId?: string | Types.ObjectId }>,
     session?: ClientSession,
   ): Promise<IConfig[]> {
-    const Config = mongoose.models.Config as Model<IConfig>;
+    const Config = mongoose.models.Config as Model<Config>;
 
     const basePrincipal = {
-      principalType: PrincipalType.ROLE as string,
+      principalType: PrincipalType.ROLE,
       principalId: BASE_CONFIG_PRINCIPAL_ID,
     };
 
-    const principalsQuery = [basePrincipal];
+    const principalsQuery: Array<{ principalType: PrincipalType; principalId: string }> = [
+      basePrincipal,
+    ];
 
     if (principals && principals.length > 0) {
       for (const p of principals) {
         if (p.principalId !== undefined) {
           principalsQuery.push({
-            principalType: p.principalType,
+            principalType: p.principalType as PrincipalType,
             principalId: p.principalId.toString(),
           });
         }
@@ -81,7 +83,7 @@ export function createConfigMethods(mongoose: typeof import('mongoose')) {
     priority: number,
     session?: ClientSession,
   ): Promise<IConfig | null> {
-    const Config = mongoose.models.Config as Model<IConfig>;
+    const Config = mongoose.models.Config as Model<Config>;
 
     const query = {
       principalType,
@@ -127,7 +129,7 @@ export function createConfigMethods(mongoose: typeof import('mongoose')) {
     priority: number,
     session?: ClientSession,
   ): Promise<IConfig | null> {
-    const Config = mongoose.models.Config as Model<IConfig>;
+    const Config = mongoose.models.Config as Model<Config>;
 
     const setPayload: { principalModel: PrincipalModel; priority: number; [key: string]: unknown } =
       {
@@ -159,7 +161,7 @@ export function createConfigMethods(mongoose: typeof import('mongoose')) {
     fieldPath: string,
     session?: ClientSession,
   ): Promise<IConfig | null> {
-    const Config = mongoose.models.Config as Model<IConfig>;
+    const Config = mongoose.models.Config as Model<Config>;
 
     const options = {
       new: true,
@@ -178,7 +180,7 @@ export function createConfigMethods(mongoose: typeof import('mongoose')) {
     principalId: string | Types.ObjectId,
     session?: ClientSession,
   ): Promise<IConfig | null> {
-    const Config = mongoose.models.Config as Model<IConfig>;
+    const Config = mongoose.models.Config as Model<Config>;
 
     return await Config.findOneAndDelete({
       principalType,
@@ -192,7 +194,7 @@ export function createConfigMethods(mongoose: typeof import('mongoose')) {
     isActive: boolean,
     session?: ClientSession,
   ): Promise<IConfig | null> {
-    const Config = mongoose.models.Config as Model<IConfig>;
+    const Config = mongoose.models.Config as Model<Config>;
     return await Config.findOneAndUpdate(
       { principalType, principalId: principalId.toString() },
       { $set: { isActive } },

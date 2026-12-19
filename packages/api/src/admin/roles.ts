@@ -1,7 +1,7 @@
 import { PrincipalType, SystemRoles } from 'librechat-data-provider';
 import { logger, isValidObjectIdString, RoleConflictError } from '@librechat/data-schemas';
 import type { IRole, IUser, IConfig, AdminMember } from '@librechat/data-schemas';
-import type { FilterQuery, Types } from 'mongoose';
+import type { QueryFilter, Types } from 'mongoose';
 import type { Response } from 'express';
 import type { ServerRequest } from '~/types/http';
 import { parsePagination } from './pagination';
@@ -93,7 +93,7 @@ export interface AdminRolesDeps {
   ) => Promise<void>;
   deleteRoleByName: (name: string) => Promise<IRole | null>;
   findUser: (
-    criteria: FilterQuery<IUser>,
+    criteria: QueryFilter<IUser>,
     fields?: string | string[] | null,
   ) => Promise<IUser | null>;
   updateUser: (userId: string, data: Partial<IUser>) => Promise<IUser | null>;

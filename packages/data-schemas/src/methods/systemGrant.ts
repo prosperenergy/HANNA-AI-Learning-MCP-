@@ -1,7 +1,7 @@
 import { PrincipalType, SystemRoles } from 'librechat-data-provider';
-import type { Types, Model, ClientSession, FilterQuery } from 'mongoose';
+import type { Types, Model, ClientSession, QueryFilter } from 'mongoose';
 import type { SystemCapability } from '~/types/admin';
-import type { ISystemGrant } from '~/types';
+import type { ISystemGrant, SystemGrant } from '~/types';
 import { SystemCapabilities, CapabilityImplications } from '~/admin/capabilities';
 import { tenantSafeBulkWrite } from '~/utils/tenantBulkWrite';
 import { normalizePrincipalId } from '~/utils/principal';
@@ -47,7 +47,7 @@ function getParentCapabilities(capability: string): string[] {
 }
 
 export function createSystemGrantMethods(mongoose: typeof import('mongoose')) {
-  function tenantCondition(tenantId?: string): FilterQuery<ISystemGrant> {
+  function tenantCondition(tenantId?: string): QueryFilter<ISystemGrant> {
     return tenantId != null
       ? { $and: [{ $or: [{ tenantId }, { tenantId: { $exists: false } }] }] }
       : { tenantId: { $exists: false } };
@@ -71,7 +71,7 @@ export function createSystemGrantMethods(mongoose: typeof import('mongoose')) {
     capability: SystemCapability;
     tenantId?: string;
   }): Promise<boolean> {
-    const SystemGrant = mongoose.models.SystemGrant as Model<ISystemGrant>;
+    const SystemGrant = mongoose.models.SystemGrant as Model<SystemGrant>;
     const principalsQuery = principals
       .filter(
         (p): p is typeof p & { principalId: string | Types.ObjectId } =>
@@ -89,9 +89,10 @@ export function createSystemGrantMethods(mongoose: typeof import('mongoose')) {
     const impliedBy = reverseImplications[capability as keyof typeof reverseImplications] ?? [];
     const parents = getParentCapabilities(capability);
     const allMatches = [capability, ...impliedBy, ...parents];
-    const capabilityQuery = allMatches.length > 1 ? { $in: allMatches } : capability;
+    const capabilityQuery =
+      allMatches.length > 1 ? { $in: allMatches as SystemCapability[] } : capability;
 
-    const query: FilterQuery<ISystemGrant> = {
+    const query: QueryFilter<ISystemGrant> = {
       $or: principalsQuery,
       capability: capabilityQuery,
       ...tenantCondition(tenantId),
@@ -114,7 +115,7 @@ export function createSystemGrantMethods(mongoose: typeof import('mongoose')) {
     capabilities: SystemCapability[];
     tenantId?: string;
   }): Promise<Set<SystemCapability>> {
-    const SystemGrant = mongoose.models.SystemGrant as Model<ISystemGrant>;
+    const SystemGrant = mongoose.models.SystemGrant as Model<SystemGrant>;
     const principalsQuery = principals
       .filter(
         (p): p is typeof p & { principalId: string | Types.ObjectId } =>
@@ -129,12 +130,12 @@ export function createSystemGrantMethods(mongoose: typeof import('mongoose')) {
       return new Set();
     }
 
-    const allCaps = new Set<string>([
+    const allCaps = new Set<SystemCapability>([
       ...capabilities,
       ...capabilities.flatMap(
         (cap) => reverseImplications[cap as keyof typeof reverseImplications] ?? [],
       ),
-      ...capabilities.flatMap(getParentCapabilities),
+      ...capabilities.flatMap((cap) => getParentCapabilities(cap) as SystemCapability[]),
     ]);
 
     const docs = await SystemGrant.find(
@@ -185,11 +186,11 @@ export function createSystemGrantMethods(mongoose: typeof import('mongoose')) {
     },
     session?: ClientSession,
   ): Promise<ISystemGrant | null> {
-    const SystemGrant = mongoose.models.SystemGrant as Model<ISystemGrant>;
+    const SystemGrant = mongoose.models.SystemGrant as Model<SystemGrant>;
 
     const normalizedPrincipalId = normalizePrincipalId(principalId, principalType);
 
-    const filter: FilterQuery<ISystemGrant> = {
+    const filter: QueryFilter<ISystemGrant> = {
       principalType,
       principalId: normalizedPrincipalId,
       capability,
@@ -242,11 +243,11 @@ export function createSystemGrantMethods(mongoose: typeof import('mongoose')) {
     },
     session?: ClientSession,
   ): Promise<void> {
-    const SystemGrant = mongoose.models.SystemGrant as Model<ISystemGrant>;
+    const SystemGrant = mongoose.models.SystemGrant as Model<SystemGrant>;
 
     const normalizedPrincipalId = normalizePrincipalId(principalId, principalType);
 
-    const filter: FilterQuery<ISystemGrant> = {
+    const filter: QueryFilter<ISystemGrant> = {
       principalType,
       principalId: normalizedPrincipalId,
       capability,
@@ -270,9 +271,9 @@ export function createSystemGrantMethods(mongoose: typeof import('mongoose')) {
     principalId: string | Types.ObjectId;
     tenantId?: string;
   }): Promise<ISystemGrant[]> {
-    const SystemGrant = mongoose.models.SystemGrant as Model<ISystemGrant>;
+    const SystemGrant = mongoose.models.SystemGrant as Model<SystemGrant>;
 
-    const filter: FilterQuery<ISystemGrant> = {
+    const filter: QueryFilter<ISystemGrant> = {
       principalType,
       principalId: normalizePrincipalId(principalId, principalType),
       ...tenantCondition(tenantId),
@@ -290,10 +291,10 @@ export function createSystemGrantMethods(mongoose: typeof import('mongoose')) {
     limit?: number;
     offset?: number;
   }): Promise<ISystemGrant[]> {
-    const SystemGrant = mongoose.models.SystemGrant as Model<ISystemGrant>;
+    const SystemGrant = mongoose.models.SystemGrant as Model<SystemGrant>;
     const limit = Math.min(GRANTS_MAX_LIMIT, Math.max(1, options?.limit ?? GRANTS_DEFAULT_LIMIT));
     const offset = options?.offset ?? 0;
-    const filter: FilterQuery<ISystemGrant> = {
+    const filter: QueryFilter<ISystemGrant> = {
       ...(options?.principalTypes?.length && { principalType: { $in: options.principalTypes } }),
       ...tenantCondition(options?.tenantId),
     };
@@ -309,8 +310,8 @@ export function createSystemGrantMethods(mongoose: typeof import('mongoose')) {
     tenantId?: string;
     principalTypes?: PrincipalType[];
   }): Promise<number> {
-    const SystemGrant = mongoose.models.SystemGrant as Model<ISystemGrant>;
-    const filter: FilterQuery<ISystemGrant> = {
+    const SystemGrant = mongoose.models.SystemGrant as Model<SystemGrant>;
+    const filter: QueryFilter<ISystemGrant> = {
       ...(options?.principalTypes?.length && { principalType: { $in: options.principalTypes } }),
       ...tenantCondition(options?.tenantId),
     };
@@ -329,7 +330,7 @@ export function createSystemGrantMethods(mongoose: typeof import('mongoose')) {
       return [];
     }
 
-    const SystemGrant = mongoose.models.SystemGrant as Model<ISystemGrant>;
+    const SystemGrant = mongoose.models.SystemGrant as Model<SystemGrant>;
     const principalsQuery = principals
       .filter((p) => p.principalType !== PrincipalType.PUBLIC)
       .map((p) => ({
@@ -341,7 +342,7 @@ export function createSystemGrantMethods(mongoose: typeof import('mongoose')) {
       return [];
     }
 
-    const filter: FilterQuery<ISystemGrant> = {
+    const filter: QueryFilter<ISystemGrant> = {
       $or: principalsQuery,
       ...tenantCondition(tenantId),
     };
@@ -361,7 +362,7 @@ export function createSystemGrantMethods(mongoose: typeof import('mongoose')) {
     const maxRetries = 3;
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
-        const SystemGrant = mongoose.models.SystemGrant as Model<ISystemGrant>;
+        const SystemGrant = mongoose.models.SystemGrant as Model<SystemGrant>;
         const now = new Date();
         const ops = Object.values(SystemCapabilities).map((capability) => ({
           updateOne: {
@@ -418,10 +419,10 @@ export function createSystemGrantMethods(mongoose: typeof import('mongoose')) {
     principalId: string | Types.ObjectId,
     options?: { tenantId?: string; session?: ClientSession },
   ): Promise<void> {
-    const SystemGrant = mongoose.models.SystemGrant as Model<ISystemGrant>;
+    const SystemGrant = mongoose.models.SystemGrant as Model<SystemGrant>;
     const normalizedPrincipalId = normalizePrincipalId(principalId, principalType);
 
-    const filter: FilterQuery<ISystemGrant> = {
+    const filter: QueryFilter<ISystemGrant> = {
       principalType,
       principalId: normalizedPrincipalId,
       ...(options?.tenantId != null && { tenantId: options.tenantId }),

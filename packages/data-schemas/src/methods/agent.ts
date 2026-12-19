@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { Constants, EToolResources, ResourceType, actionDelimiter } from 'librechat-data-provider';
 import type { AgentToolResources } from 'librechat-data-provider';
-import type { FilterQuery, Model, Types } from 'mongoose';
+import type { QueryFilter, Model, Types } from 'mongoose';
 import type { IAgent, IAclEntry } from '~/types';
 import logger from '~/config/winston';
 
@@ -26,7 +26,7 @@ export interface AgentDeps {
   removeAllPermissions: (params: { resourceType: string; resourceId: unknown }) => Promise<void>;
   /** Gets actions. Created by createActionMethods. */
   getActions: (
-    searchParams: FilterQuery<unknown>,
+    searchParams: QueryFilter<unknown>,
     includeSensitive?: boolean,
   ) => Promise<unknown[]>;
   /** Returns resource IDs solely owned by the given user. From createAclEntryMethods. */
@@ -269,7 +269,7 @@ export function createAgentMethods(mongoose: typeof import('mongoose'), deps: Ag
   /**
    * Get an agent document based on the provided search parameter.
    */
-  async function getAgent(searchParameter: FilterQuery<IAgent>): Promise<IAgent | null> {
+  async function getAgent(searchParameter: QueryFilter<IAgent>): Promise<IAgent | null> {
     const Agent = mongoose.models.Agent as Model<IAgent>;
     return await Agent.findOne(searchParameter).lean<IAgent>();
   }
@@ -277,7 +277,7 @@ export function createAgentMethods(mongoose: typeof import('mongoose'), deps: Ag
   /**
    * Get multiple agent documents based on the provided search parameters.
    */
-  async function getAgents(searchParameter: FilterQuery<IAgent>): Promise<IAgent[]> {
+  async function getAgents(searchParameter: QueryFilter<IAgent>): Promise<IAgent[]> {
     const Agent = mongoose.models.Agent as Model<IAgent>;
     return await Agent.find(searchParameter).lean<IAgent[]>();
   }
@@ -288,7 +288,7 @@ export function createAgentMethods(mongoose: typeof import('mongoose'), deps: Ag
    * When an agent is updated, a copy of the current state will be saved to the versions array.
    */
   async function updateAgent(
-    searchParameter: FilterQuery<IAgent>,
+    searchParameter: QueryFilter<IAgent>,
     updateData: Record<string, unknown>,
     options: {
       updatingUserId?: string | null;
@@ -526,7 +526,7 @@ export function createAgentMethods(mongoose: typeof import('mongoose'), deps: Ag
   /**
    * Deletes an agent based on the provided search parameter.
    */
-  async function deleteAgent(searchParameter: FilterQuery<IAgent>): Promise<IAgent | null> {
+  async function deleteAgent(searchParameter: QueryFilter<IAgent>): Promise<IAgent | null> {
     const Agent = mongoose.models.Agent as Model<IAgent>;
     const User = mongoose.models.User as Model<unknown>;
     const agent = await Agent.findOneAndDelete(searchParameter);
@@ -763,7 +763,7 @@ export function createAgentMethods(mongoose: typeof import('mongoose'), deps: Ag
    * Reverts an agent to a specific version in its version history.
    */
   async function revertAgentVersion(
-    searchParameter: FilterQuery<IAgent>,
+    searchParameter: QueryFilter<IAgent>,
     versionIndex: number,
   ): Promise<IAgent> {
     const Agent = mongoose.models.Agent as Model<IAgent>;

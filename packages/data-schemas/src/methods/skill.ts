@@ -8,7 +8,7 @@ import {
   SKILL_NAME_PATTERN as SKILL_NAME_PATTERN_SHARED,
 } from 'librechat-data-provider';
 import type { CodeEnvRef } from 'librechat-data-provider';
-import type { Model, Types, FilterQuery } from 'mongoose';
+import type { Model, Types, QueryFilter } from 'mongoose';
 import type {
   ISkill,
   ISkillDocument,
@@ -806,8 +806,8 @@ export function createSkillMethods(mongoose: typeof import('mongoose'), deps: Sk
 
   function buildSkillFilter(
     params: Pick<ListSkillsByAccessParams, 'accessibleIds' | 'category' | 'search'>,
-  ): FilterQuery<ISkillDocument> {
-    const filter: FilterQuery<ISkillDocument> = {
+  ): QueryFilter<ISkillDocument> {
+    const filter: QueryFilter<ISkillDocument> = {
       _id: { $in: params.accessibleIds },
     };
     if (params.category && params.category.length > 0) {
@@ -1026,9 +1026,9 @@ export function createSkillMethods(mongoose: typeof import('mongoose'), deps: Sk
     const baseFilter = buildSkillFilter(params);
     const cursor = decodeCursor(params.cursor);
 
-    let filter: FilterQuery<ISkillDocument> = baseFilter;
+    let filter: QueryFilter<ISkillDocument> = baseFilter;
     if (cursor) {
-      const cursorCondition: FilterQuery<ISkillDocument> = {
+      const cursorCondition: QueryFilter<ISkillDocument> = {
         $or: [
           { updatedAt: { $lt: cursor.updatedAt } },
           { updatedAt: cursor.updatedAt, _id: { $gt: cursor._id } },
@@ -1089,15 +1089,15 @@ export function createSkillMethods(mongoose: typeof import('mongoose'), deps: Sk
     }
     const limit = Math.min(Math.max(1, params.limit || 20), 100);
 
-    const baseFilter: FilterQuery<ISkillDocument> = {
+    const baseFilter: QueryFilter<ISkillDocument> = {
       _id: { $in: params.accessibleIds },
       alwaysApply: true,
     };
     const cursor = decodeCursor(params.cursor);
 
-    let filter: FilterQuery<ISkillDocument> = baseFilter;
+    let filter: QueryFilter<ISkillDocument> = baseFilter;
     if (cursor) {
-      const cursorCondition: FilterQuery<ISkillDocument> = {
+      const cursorCondition: QueryFilter<ISkillDocument> = {
         $or: [
           { updatedAt: { $lt: cursor.updatedAt } },
           { updatedAt: cursor.updatedAt, _id: { $gt: cursor._id } },

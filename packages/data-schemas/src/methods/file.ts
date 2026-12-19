@@ -1,6 +1,6 @@
 import logger from '../config/winston';
 import { EToolResources, FileContext } from 'librechat-data-provider';
-import type { FilterQuery, SortOrder, Model } from 'mongoose';
+import type { QueryFilter, SortOrder, Model } from 'mongoose';
 import type { IMongoFile } from '~/types/file';
 import { tenantSafeBulkWrite } from '~/utils/tenantBulkWrite';
 
@@ -32,7 +32,7 @@ export function createFileMethods(mongoose: typeof import('mongoose')) {
    * @returns A promise that resolves to an array of file documents
    */
   async function getFiles(
-    filter: FilterQuery<IMongoFile>,
+    filter: QueryFilter<IMongoFile>,
     _sortOptions?: Record<string, SortOrder> | null,
     selectFields?: SelectProjection | string | null,
   ): Promise<IMongoFile[] | null> {
@@ -63,7 +63,7 @@ export function createFileMethods(mongoose: typeof import('mongoose')) {
     }
 
     try {
-      const orConditions: FilterQuery<IMongoFile>[] = [];
+      const orConditions: QueryFilter<IMongoFile>[] = [];
 
       if (toolResourceSet.has(EToolResources.context)) {
         orConditions.push({ text: { $exists: true, $ne: null }, context: FileContext.agents });
@@ -77,7 +77,7 @@ export function createFileMethods(mongoose: typeof import('mongoose')) {
         return [];
       }
 
-      const filter: FilterQuery<IMongoFile> = {
+      const filter: QueryFilter<IMongoFile> = {
         file_id: { $in: fileIds },
         context: { $ne: FileContext.execute_code },
         $or: orConditions,
@@ -147,7 +147,7 @@ export function createFileMethods(mongoose: typeof import('mongoose')) {
     }
 
     try {
-      const filter: FilterQuery<IMongoFile> = {
+      const filter: QueryFilter<IMongoFile> = {
         conversationId,
         context: FileContext.execute_code,
         file_id: { $in: threadFileIds },
@@ -178,7 +178,7 @@ export function createFileMethods(mongoose: typeof import('mongoose')) {
     }
 
     try {
-      const filter: FilterQuery<IMongoFile> = {
+      const filter: QueryFilter<IMongoFile> = {
         file_id: { $in: fileIds },
         context: { $ne: FileContext.execute_code },
         'metadata.codeEnvRef': { $exists: true },
@@ -275,7 +275,7 @@ export function createFileMethods(mongoose: typeof import('mongoose')) {
    */
   async function updateFile(
     data: Partial<IMongoFile> & { file_id: string },
-    extraFilter?: FilterQuery<IMongoFile>,
+    extraFilter?: QueryFilter<IMongoFile>,
   ): Promise<IMongoFile | null> {
     const File = mongoose.models.File as Model<IMongoFile>;
     const { file_id, ...update } = data;
@@ -283,7 +283,7 @@ export function createFileMethods(mongoose: typeof import('mongoose')) {
       $set: update,
       $unset: { expiresAt: '' },
     };
-    const query: FilterQuery<IMongoFile> = extraFilter ? { file_id, ...extraFilter } : { file_id };
+    const query: QueryFilter<IMongoFile> = extraFilter ? { file_id, ...extraFilter } : { file_id };
     return File.findOneAndUpdate(query, updateOperation, {
       new: true,
     }).lean<IMongoFile>();
@@ -324,7 +324,7 @@ export function createFileMethods(mongoose: typeof import('mongoose')) {
    * @param filter - The filter criteria to apply
    * @returns A promise that resolves to the deleted file document or null
    */
-  async function deleteFileByFilter(filter: FilterQuery<IMongoFile>): Promise<IMongoFile | null> {
+  async function deleteFileByFilter(filter: QueryFilter<IMongoFile>): Promise<IMongoFile | null> {
     const File = mongoose.models.File as Model<IMongoFile>;
     return File.findOneAndDelete(filter).lean<IMongoFile>();
   }
@@ -340,7 +340,7 @@ export function createFileMethods(mongoose: typeof import('mongoose')) {
     user?: string,
   ): Promise<{ deletedCount?: number }> {
     const File = mongoose.models.File as Model<IMongoFile>;
-    let deleteQuery: FilterQuery<IMongoFile> = { file_id: { $in: file_ids } };
+    let deleteQuery: QueryFilter<IMongoFile> = { file_id: { $in: file_ids } };
     if (user) {
       deleteQuery = { user: user };
     }

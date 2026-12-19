@@ -1,4 +1,4 @@
-import mongoose, { FilterQuery } from 'mongoose';
+import mongoose, { QueryFilter } from 'mongoose';
 import type { RefillIntervalUnit } from 'librechat-data-provider';
 import type { IUser, BalanceConfig, CreateUserRequest, UserDeleteResult } from '~/types';
 import { escapeRegExp } from '~/utils/string';
@@ -13,7 +13,7 @@ export function createUserMethods(mongoose: typeof import('mongoose')) {
    * Normalizes email fields in search criteria to lowercase and trimmed.
    * Handles both direct email fields and $or arrays containing email conditions.
    */
-  function normalizeEmailInCriteria<T extends FilterQuery<IUser>>(criteria: T): T {
+  function normalizeEmailInCriteria<T extends QueryFilter<IUser>>(criteria: T): T {
     const normalized = { ...criteria };
     if (typeof normalized.email === 'string') {
       normalized.email = normalized.email.trim().toLowerCase();
@@ -34,7 +34,7 @@ export function createUserMethods(mongoose: typeof import('mongoose')) {
    * Email fields in searchCriteria are automatically normalized to lowercase for case-insensitive matching.
    */
   async function findUser(
-    searchCriteria: FilterQuery<IUser>,
+    searchCriteria: QueryFilter<IUser>,
     fieldsToSelect?: string | string[] | null,
   ): Promise<IUser | null> {
     const User = mongoose.models.User as mongoose.Model<IUser>;
@@ -47,7 +47,7 @@ export function createUserMethods(mongoose: typeof import('mongoose')) {
   }
 
   async function findUsers(
-    searchCriteria: FilterQuery<IUser>,
+    searchCriteria: QueryFilter<IUser>,
     fieldsToSelect?: string | string[] | null,
     options?: { limit?: number; offset?: number; sort?: Record<string, 1 | -1> },
   ): Promise<IUser[]> {
@@ -72,7 +72,7 @@ export function createUserMethods(mongoose: typeof import('mongoose')) {
   /**
    * Count the number of user documents in the collection based on the provided filter.
    */
-  async function countUsers(filter: FilterQuery<IUser> = {}): Promise<number> {
+  async function countUsers(filter: QueryFilter<IUser> = {}): Promise<number> {
     const User = mongoose.models.User;
     return await User.countDocuments(filter);
   }

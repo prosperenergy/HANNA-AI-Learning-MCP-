@@ -1,4 +1,4 @@
-import type { FilterQuery, Model } from 'mongoose';
+import type { QueryFilter, Model } from 'mongoose';
 import type { IAssistant } from '~/types';
 
 export function createAssistantMethods(mongoose: typeof import('mongoose')) {
@@ -7,7 +7,7 @@ export function createAssistantMethods(mongoose: typeof import('mongoose')) {
    * or create a new assistant if it doesn't exist.
    */
   async function updateAssistantDoc(
-    searchParams: FilterQuery<IAssistant>,
+    searchParams: QueryFilter<IAssistant>,
     updateData: Partial<IAssistant>,
   ): Promise<IAssistant | null> {
     const Assistant = mongoose.models.Assistant as Model<IAssistant>;
@@ -18,7 +18,7 @@ export function createAssistantMethods(mongoose: typeof import('mongoose')) {
   /**
    * Retrieves an assistant document based on the provided search params.
    */
-  async function getAssistant(searchParams: FilterQuery<IAssistant>): Promise<IAssistant | null> {
+  async function getAssistant(searchParams: QueryFilter<IAssistant>): Promise<IAssistant | null> {
     const Assistant = mongoose.models.Assistant as Model<IAssistant>;
     return await Assistant.findOne(searchParams).lean<IAssistant>();
   }
@@ -27,7 +27,7 @@ export function createAssistantMethods(mongoose: typeof import('mongoose')) {
    * Retrieves all assistants that match the given search parameters.
    */
   async function getAssistants(
-    searchParams: FilterQuery<IAssistant>,
+    searchParams: QueryFilter<IAssistant>,
     select: string | Record<string, number> | null = null,
   ): Promise<IAssistant[]> {
     const Assistant = mongoose.models.Assistant as Model<IAssistant>;
@@ -39,7 +39,7 @@ export function createAssistantMethods(mongoose: typeof import('mongoose')) {
   /**
    * Deletes an assistant based on the provided search params.
    */
-  async function deleteAssistant(searchParams: FilterQuery<IAssistant>) {
+  async function deleteAssistant(searchParams: QueryFilter<IAssistant>) {
     const Assistant = mongoose.models.Assistant as Model<IAssistant>;
     return await Assistant.findOneAndDelete(searchParams);
   }
@@ -47,7 +47,7 @@ export function createAssistantMethods(mongoose: typeof import('mongoose')) {
   /**
    * Deletes all assistants matching the given search parameters.
    */
-  async function deleteAssistants(searchParams: FilterQuery<IAssistant>): Promise<number> {
+  async function deleteAssistants(searchParams: QueryFilter<IAssistant>): Promise<number> {
     const Assistant = mongoose.models.Assistant as Model<IAssistant>;
     const result = await Assistant.deleteMany(searchParams);
     return result.deletedCount;

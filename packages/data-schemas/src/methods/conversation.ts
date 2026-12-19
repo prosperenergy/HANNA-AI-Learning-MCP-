@@ -1,4 +1,4 @@
-import type { FilterQuery, Model, SortOrder } from 'mongoose';
+import type { QueryFilter, Model, SortOrder } from 'mongoose';
 import { createTempChatExpirationDate } from '~/utils/tempChatRetention';
 import { tenantSafeBulkWrite } from '~/utils/tenantBulkWrite';
 import logger from '~/config/winston';
@@ -50,7 +50,7 @@ export interface ConversationMethods {
   getConvoTitle(user: string, conversationId: string): Promise<string | null>;
   deleteConvos(
     user: string,
-    filter: FilterQuery<IConversation>,
+    filter: QueryFilter<IConversation>,
   ): Promise<DeleteResult & { messages: DeleteResult }>;
 }
 
@@ -289,22 +289,22 @@ export function createConversationMethods(
     } = {},
   ) {
     const Conversation = mongoose.models.Conversation as Model<IConversation>;
-    const filters: FilterQuery<IConversation>[] = [{ user } as FilterQuery<IConversation>];
+    const filters: QueryFilter<IConversation>[] = [{ user } as QueryFilter<IConversation>];
     if (isArchived) {
-      filters.push({ isArchived: true } as FilterQuery<IConversation>);
+      filters.push({ isArchived: true } as QueryFilter<IConversation>);
     } else {
       filters.push({
         $or: [{ isArchived: false }, { isArchived: { $exists: false } }],
-      } as FilterQuery<IConversation>);
+      } as QueryFilter<IConversation>);
     }
 
     if (Array.isArray(tags) && tags.length > 0) {
-      filters.push({ tags: { $in: tags } } as FilterQuery<IConversation>);
+      filters.push({ tags: { $in: tags } } as QueryFilter<IConversation>);
     }
 
     filters.push({
       $or: [{ expiredAt: null }, { expiredAt: { $exists: false } }],
-    } as FilterQuery<IConversation>);
+    } as QueryFilter<IConversation>);
 
     if (search) {
       try {
@@ -324,7 +324,7 @@ export function createConversationMethods(
         if (!matchingIds.length) {
           return { conversations: [], nextCursor: null };
         }
-        filters.push({ conversationId: { $in: matchingIds } } as FilterQuery<IConversation>);
+        filters.push({ conversationId: { $in: matchingIds } } as QueryFilter<IConversation>);
       } catch (error) {
         logger.error('[getConvosByCursor] Error during meiliSearch', error);
         throw new Error('Error during meiliSearch');
@@ -340,7 +340,7 @@ export function createConversationMethods(
     const finalSortBy = sortBy;
     const finalSortDirection = sortDirection === 'asc' ? 'asc' : 'desc';
 
-    let cursorFilter: FilterQuery<IConversation> | null = null;
+    let cursorFilter: QueryFilter<IConversation> | null = null;
     if (cursor) {
       try {
         const decoded = JSON.parse(Buffer.from(cursor, 'base64').toString());
@@ -357,7 +357,7 @@ export function createConversationMethods(
               updatedAt: { [op]: secondaryValue },
             },
           ],
-        } as FilterQuery<IConversation>;
+        } as QueryFilter<IConversation>;
       } catch {
         logger.warn('[getConvosByCursor] Invalid cursor format, starting from beginning');
       }
@@ -366,8 +366,8 @@ export function createConversationMethods(
       }
     }
 
-    const query: FilterQuery<IConversation> =
-      filters.length === 1 ? filters[0] : ({ $and: filters } as FilterQuery<IConversation>);
+    const query: QueryFilter<IConversation> =
+      filters.length === 1 ? filters[0] : ({ $and: filters } as QueryFilter<IConversation>);
 
     try {
       const sortOrder: SortOrder = finalSortDirection === 'asc' ? 1 : -1;
@@ -481,7 +481,7 @@ export function createConversationMethods(
   /**
    * Deletes conversations and their associated messages for a given user and filter.
    */
-  async function deleteConvos(user: string, filter: FilterQuery<IConversation>) {
+  async function deleteConvos(user: string, filter: QueryFilter<IConversation>) {
     try {
       const Conversation = mongoose.models.Conversation as Model<IConversation>;
       const { deleteMessages } = getMessageMethods();

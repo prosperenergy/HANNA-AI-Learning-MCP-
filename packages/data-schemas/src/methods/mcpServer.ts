@@ -1,4 +1,4 @@
-import type { Model, RootFilterQuery, Types } from 'mongoose';
+import type { Model, QueryFilter, Types } from 'mongoose';
 import type { MCPServerDocument } from '../types';
 import type { MCPOptions } from 'librechat-data-provider';
 import logger from '~/config/winston';
@@ -183,7 +183,7 @@ export function createMCPServerMethods(mongoose: typeof import('mongoose')) {
     after = null,
   }: {
     ids?: Types.ObjectId[];
-    otherParams?: RootFilterQuery<MCPServerDocument>;
+    otherParams?: QueryFilter<MCPServerDocument>;
     limit?: number | null;
     after?: string | null;
   }): Promise<{
@@ -198,7 +198,7 @@ export function createMCPServerMethods(mongoose: typeof import('mongoose')) {
       : null;
 
     // Build base query combining accessible servers with other filters
-    const baseQuery: RootFilterQuery<MCPServerDocument> = { ...otherParams, _id: { $in: ids } };
+    const baseQuery: QueryFilter<MCPServerDocument> = { ...otherParams, _id: { $in: ids } };
 
     // Add cursor condition
     if (after) {

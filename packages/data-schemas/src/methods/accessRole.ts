@@ -23,7 +23,7 @@ export function createAccessRoleMethods(mongoose: typeof import('mongoose')) {
     accessRoleId: string | Types.ObjectId,
   ): Promise<IAccessRole | null> {
     const AccessRole = mongoose.models.AccessRole as Model<IAccessRole>;
-    return await AccessRole.findOne({ accessRoleId }).lean<IAccessRole>();
+    return await AccessRole.findOne({ accessRoleId: String(accessRoleId) }).lean<IAccessRole>();
   }
 
   /**
@@ -72,7 +72,7 @@ export function createAccessRoleMethods(mongoose: typeof import('mongoose')) {
   ): Promise<IAccessRole | null> {
     const AccessRole = mongoose.models.AccessRole as Model<IAccessRole>;
     return await AccessRole.findOneAndUpdate(
-      { accessRoleId },
+      { accessRoleId: String(accessRoleId) },
       { $set: updateData },
       { new: true },
     ).lean<IAccessRole>();
@@ -85,7 +85,7 @@ export function createAccessRoleMethods(mongoose: typeof import('mongoose')) {
    */
   async function deleteRole(accessRoleId: string | Types.ObjectId): Promise<DeleteResult> {
     const AccessRole = mongoose.models.AccessRole as Model<IAccessRole>;
-    return await AccessRole.deleteOne({ accessRoleId });
+    return await AccessRole.deleteOne({ accessRoleId: String(accessRoleId) });
   }
 
   /**

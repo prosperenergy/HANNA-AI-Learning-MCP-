@@ -501,7 +501,7 @@ describe('createSetBalanceConfig', () => {
       const userId = new mongoose.Types.ObjectId();
 
       // Create balance record with null tokenCredits
-      await Balance.create({
+      await Balance.collection.insertOne({
         user: userId,
         tokenCredits: null,
       });

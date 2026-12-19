@@ -6,6 +6,7 @@ import type {
   PipelineStage,
   DeleteResult,
   Model,
+  QueryFilter,
 } from 'mongoose';
 import type { AclEntry, IAclEntry } from '~/types';
 import { MAX_PERM_BITS } from '~/common/permissions';
@@ -17,6 +18,11 @@ import { tenantSafeBulkWrite } from '~/utils/tenantBulkWrite';
  * so it can never mutate into a "match everything" list.
  */
 const EMPTY_SUPERSETS: readonly number[] = Object.freeze([]);
+
+/** Mongoose 9 query filters follow the schema enums; callers still pass plain strings. */
+function toAclFilter(filter: Record<string, unknown>): QueryFilter<AclEntry> {
+  return filter as QueryFilter<AclEntry>;
+}
 
 const supersetCache = new Map<number, readonly number[]>();
 
@@ -89,12 +95,12 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')) {
     principalId: string | Types.ObjectId,
     resourceType?: string,
   ): Promise<IAclEntry[]> {
-    const AclEntry = mongoose.models.AclEntry as Model<IAclEntry>;
+    const AclEntry = mongoose.models.AclEntry as Model<AclEntry>;
     const query: Record<string, unknown> = { principalType, principalId };
     if (resourceType) {
       query.resourceType = resourceType;
     }
-    return await AclEntry.find(query).lean<IAclEntry[]>();
+    return await AclEntry.find(toAclFilter(query)).lean<IAclEntry[]>();
   }
 
   /**
@@ -107,8 +113,8 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')) {
     resourceType: string,
     resourceId: string | Types.ObjectId,
   ): Promise<IAclEntry[]> {
-    const AclEntry = mongoose.models.AclEntry as Model<IAclEntry>;
-    return await AclEntry.find({ resourceType, resourceId }).lean<IAclEntry[]>();
+    const AclEntry = mongoose.models.AclEntry as Model<AclEntry>;
+    return await AclEntry.find(toAclFilter({ resourceType, resourceId })).lean<IAclEntry[]>();
   }
 
   /**
@@ -123,17 +129,19 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')) {
     resourceType: string,
     resourceId: string | Types.ObjectId,
   ): Promise<IAclEntry[]> {
-    const AclEntry = mongoose.models.AclEntry as Model<IAclEntry>;
+    const AclEntry = mongoose.models.AclEntry as Model<AclEntry>;
     const principalsQuery = principalsList.map((p) => ({
-      principalType: p.principalType,
+      principalType: p.principalType as PrincipalType,
       ...(p.principalType !== PrincipalType.PUBLIC && { principalId: p.principalId }),
     }));
 
-    return await AclEntry.find({
-      $or: principalsQuery,
-      resourceType,
-      resourceId,
-    }).lean<IAclEntry[]>();
+    return await AclEntry.find(
+      toAclFilter({
+        $or: principalsQuery,
+        resourceType,
+        resourceId,
+      }),
+    ).lean<IAclEntry[]>();
   }
 
   /**
@@ -151,18 +159,20 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')) {
     resourceId: string | Types.ObjectId,
     permissionBit: number,
   ): Promise<boolean> {
-    const AclEntry = mongoose.models.AclEntry as Model<IAclEntry>;
+    const AclEntry = mongoose.models.AclEntry as Model<AclEntry>;
     const principalsQuery = principalsList.map((p) => ({
-      principalType: p.principalType,
+      principalType: p.principalType as PrincipalType,
       ...(p.principalType !== PrincipalType.PUBLIC && { principalId: p.principalId }),
     }));
 
-    const entry = await AclEntry.findOne({
-      $or: principalsQuery,
-      resourceType,
-      resourceId,
-      permBits: { $in: permissionBitSupersets(permissionBit) },
-    })
+    const entry = await AclEntry.findOne(
+      toAclFilter({
+        $or: principalsQuery,
+        resourceType,
+        resourceId,
+        permBits: { $in: permissionBitSupersets(permissionBit) },
+      }),
+    )
       .select('_id')
       .lean();
 
@@ -222,18 +232,20 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')) {
       return new Map();
     }
 
-    const AclEntry = mongoose.models.AclEntry as Model<IAclEntry>;
+    const AclEntry = mongoose.models.AclEntry as Model<AclEntry>;
     const principalsQuery = principalsList.map((p) => ({
-      principalType: p.principalType,
+      principalType: p.principalType as PrincipalType,
       ...(p.principalType !== PrincipalType.PUBLIC && { principalId: p.principalId }),
     }));
 
     // Batch query for all resources at once
-    const aclEntries = await AclEntry.find({
-      $or: principalsQuery,
-      resourceType,
-      resourceId: { $in: resourceIds },
-    }).lean();
+    const aclEntries = await AclEntry.find(
+      toAclFilter({
+        $or: principalsQuery,
+        resourceType,
+        resourceId: { $in: resourceIds },
+      }),
+    ).lean();
 
     // Compute effective permissions per resource
     const permissionsMap = new Map<string, number>();
@@ -268,7 +280,7 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')) {
     session?: ClientSession,
     roleId?: string | Types.ObjectId,
   ): Promise<IAclEntry | null> {
-    const AclEntry = mongoose.models.AclEntry as Model<IAclEntry>;
+    const AclEntry = mongoose.models.AclEntry as Model<AclEntry>;
     const query: Record<string, unknown> = {
       principalType,
       resourceType,
@@ -304,7 +316,7 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')) {
       ...(session ? { session } : {}),
     };
 
-    return await AclEntry.findOneAndUpdate(query, update, options);
+    return await AclEntry.findOneAndUpdate(toAclFilter(query), update, options);
   }
 
   /**
@@ -323,7 +335,7 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')) {
     resourceId: string | Types.ObjectId,
     session?: ClientSession,
   ): Promise<DeleteResult> {
-    const AclEntry = mongoose.models.AclEntry as Model<IAclEntry>;
+    const AclEntry = mongoose.models.AclEntry as Model<AclEntry>;
     const query: Record<string, unknown> = {
       principalType,
       resourceType,
@@ -339,7 +351,7 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')) {
 
     const options = session ? { session } : {};
 
-    return await AclEntry.deleteOne(query, options);
+    return await AclEntry.deleteOne(toAclFilter(query), options);
   }
 
   /**
@@ -362,7 +374,7 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')) {
     removeBits?: number | null,
     session?: ClientSession,
   ): Promise<IAclEntry | null> {
-    const AclEntry = mongoose.models.AclEntry as Model<IAclEntry>;
+    const AclEntry = mongoose.models.AclEntry as Model<AclEntry>;
     const query: Record<string, unknown> = {
       principalType,
       resourceType,
@@ -395,7 +407,7 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')) {
       ...(session ? { session } : {}),
     };
 
-    return await AclEntry.findOneAndUpdate(query, update, options);
+    return await AclEntry.findOneAndUpdate(toAclFilter(query), update, options);
   }
 
   /**
@@ -411,17 +423,19 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')) {
     resourceType: string,
     requiredPermBit: number,
   ): Promise<Types.ObjectId[]> {
-    const AclEntry = mongoose.models.AclEntry as Model<IAclEntry>;
+    const AclEntry = mongoose.models.AclEntry as Model<AclEntry>;
     const principalsQuery = principalsList.map((p) => ({
-      principalType: p.principalType,
+      principalType: p.principalType as PrincipalType,
       ...(p.principalType !== PrincipalType.PUBLIC && { principalId: p.principalId }),
     }));
 
-    return await AclEntry.find({
-      $or: principalsQuery,
-      resourceType,
-      permBits: { $in: permissionBitSupersets(requiredPermBit) },
-    }).distinct('resourceId');
+    return await AclEntry.find(
+      toAclFilter({
+        $or: principalsQuery,
+        resourceType,
+        permBits: { $in: permissionBitSupersets(requiredPermBit) },
+      }),
+    ).distinct('resourceId');
   }
 
   /**
@@ -433,7 +447,7 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')) {
     filter: Record<string, unknown>,
     options?: { session?: ClientSession },
   ): Promise<DeleteResult> {
-    const AclEntry = mongoose.models.AclEntry as Model<IAclEntry>;
+    const AclEntry = mongoose.models.AclEntry as Model<AclEntry>;
     return AclEntry.deleteMany(filter, options || {});
   }
 
@@ -446,7 +460,7 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')) {
     ops: AnyBulkWriteOperation<AclEntry>[],
     options?: { session?: ClientSession },
   ) {
-    const AclEntry = mongoose.models.AclEntry as Model<IAclEntry>;
+    const AclEntry = mongoose.models.AclEntry as Model<AclEntry>;
     return tenantSafeBulkWrite(AclEntry, ops as AnyBulkWriteOperation[], options || {});
   }
 
@@ -460,12 +474,14 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')) {
     resourceType: string,
     requiredPermissions: number,
   ): Promise<Types.ObjectId[]> {
-    const AclEntry = mongoose.models.AclEntry as Model<IAclEntry>;
-    return await AclEntry.find({
-      principalType: PrincipalType.PUBLIC,
-      resourceType,
-      permBits: { $in: permissionBitSupersets(requiredPermissions) },
-    }).distinct('resourceId');
+    const AclEntry = mongoose.models.AclEntry as Model<AclEntry>;
+    return await AclEntry.find(
+      toAclFilter({
+        principalType: PrincipalType.PUBLIC,
+        resourceType,
+        permBits: { $in: permissionBitSupersets(requiredPermissions) },
+      }),
+    ).distinct('resourceId');
   }
 
   /**
@@ -473,7 +489,7 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')) {
    * @param pipeline - MongoDB aggregation pipeline stages
    */
   async function aggregateAclEntries(pipeline: PipelineStage[]) {
-    const AclEntry = mongoose.models.AclEntry as Model<IAclEntry>;
+    const AclEntry = mongoose.models.AclEntry as Model<AclEntry>;
     return AclEntry.aggregate(pipeline);
   }
 
@@ -486,16 +502,18 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')) {
     userObjectId: Types.ObjectId,
     resourceTypes: string | string[],
   ): Promise<Types.ObjectId[]> {
-    const AclEntry = mongoose.models.AclEntry as Model<IAclEntry>;
+    const AclEntry = mongoose.models.AclEntry as Model<AclEntry>;
     const types = Array.isArray(resourceTypes) ? resourceTypes : [resourceTypes];
     const deleteSupersets = permissionBitSupersets(PermissionBits.DELETE);
 
-    const ownedEntries = await AclEntry.find({
-      principalType: PrincipalType.USER,
-      principalId: userObjectId,
-      resourceType: { $in: types },
-      permBits: { $in: deleteSupersets },
-    })
+    const ownedEntries = await AclEntry.find(
+      toAclFilter({
+        principalType: PrincipalType.USER,
+        principalId: userObjectId,
+        resourceType: { $in: types },
+        permBits: { $in: deleteSupersets },
+      }),
+    )
       .select('resourceId')
       .lean();
 

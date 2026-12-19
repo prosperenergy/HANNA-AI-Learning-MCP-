@@ -1,7 +1,7 @@
 import { logger } from '@librechat/data-schemas';
 import { ErrorTypes } from 'librechat-data-provider';
 import type { IUser, UserMethods } from '@librechat/data-schemas';
-import type { FilterQuery } from 'mongoose';
+import type { QueryFilter } from 'mongoose';
 
 export type OpenIdEmailClaims = {
   email?: unknown;
@@ -60,11 +60,11 @@ export function getIssuerBoundConditions(
   field: OpenIdLookupField,
   value: string | undefined,
   openidIssuer: string | undefined,
-): FilterQuery<IUser>[] {
+): QueryFilter<IUser>[] {
   if (!value || typeof value !== 'string') return [];
   if (!openidIssuer) return [];
 
-  const conditions: FilterQuery<IUser>[] = [{ [field]: value, openidIssuer }];
+  const conditions: QueryFilter<IUser>[] = [{ [field]: value, openidIssuer }];
 
   if (isLegacyOpenIdIssuer(openidIssuer)) {
     conditions.push({
