@@ -46,7 +46,7 @@
     "@azure/storage-blob": "^12.30.0",
     "@google/genai": "^2.0.1",
     "@keyv/redis": "^4.3.3",
-    "@librechat/agents": "^3.3.0",
+    "@librechat/agents": "^4.2.39",
     "@librechat/api": "*",
     "@librechat/data-schemas": "*",
     "@microsoft/microsoft-graph-client": "^3.0.7",
@@ -131,7 +131,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/sanitize-html": "^2.13.0",
+    "@types/sanitize-html": "^2.16.2",
     "jest": "^30.2.0",
     "mongodb-memory-server": "^11.0.1",
     "nodemon": "^3.0.3",
