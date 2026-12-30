@@ -124,7 +124,7 @@
     "eventsource": "^3.0.2",
     "express": "^5.1.0",
     "express-session": "^1.18.2",
-    "firebase": "^11.0.2",
+    "firebase": "^13.5.1",
     "form-data": "^4.0.4",
     "google-auth-library": "^9.15.1",
     "https-proxy-agent": "^7.0.6",
