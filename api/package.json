@@ -80,7 +80,7 @@
     "express-session": "^1.18.2",
     "express-static-gzip": "^2.2.0",
     "file-type": "^21.3.2",
-    "firebase": "^11.0.2",
+    "firebase": "^13.5.1",
     "form-data": "^4.0.4",
     "handlebars": "^4.7.10",
     "https-proxy-agent": "^7.0.6",
